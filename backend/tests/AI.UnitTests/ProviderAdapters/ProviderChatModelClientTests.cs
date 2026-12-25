@@ -705,18 +705,21 @@ public sealed class ProviderChatModelClientTests
     /// <summary>
     /// The responses surface reports an outcome rather than a finish reason, and a status of <c>completed</c> is the
     /// provider saying the model finished. A truncation and a filtered generation arrive named, which is what keeps
-    /// either from being repeated as though it were a transport fault.
+    /// either from being repeated as though it were a transport fault. Any other status says nothing about the model
+    /// having finished, so it is reported as unreported rather than as a finish nobody stated.
     /// </summary>
     [Theory]
-    [InlineData(null, ChatGenerationStop.Completed)]
-    [InlineData("max_output_tokens", ChatGenerationStop.OutputLimitReached)]
-    [InlineData("content_filter", ChatGenerationStop.ContentFiltered)]
+    [InlineData("completed", null, ChatGenerationStop.Completed)]
+    [InlineData("incomplete", "max_output_tokens", ChatGenerationStop.OutputLimitReached)]
+    [InlineData("incomplete", "content_filter", ChatGenerationStop.ContentFiltered)]
+    [InlineData("in_progress", null, ChatGenerationStop.Unreported)]
     public async Task AnswerAsync_AResponsesApiOutcome_IsReadIntoTheStopThisPortPublishes(
+        string status,
         string? incompleteReason,
         ChatGenerationStop expected)
     {
         // Arrange
-        using var provider = ScriptedProvider.Answering(Response("a partial answer", incompleteReason));
+        using var provider = ScriptedProvider.Answering(Response("a partial answer", status, incompleteReason));
         var client = provider.ClientOver(
             ChatDeclarations.Plan(ChatDeclarations.Endpoint(api: ChatProviderApi.Responses)));
 
@@ -732,11 +735,11 @@ public sealed class ProviderChatModelClientTests
     /// The surface reports an outcome rather than a finish reason: a response that completed says so in its status and
     /// names nothing else, and one that stopped early names why under <c>incomplete_details</c>.
     /// </remarks>
-    private static string Response(string content, string? incompleteReason = null)
+    private static string Response(string content, string status = "completed", string? incompleteReason = null)
     {
         var outcome = incompleteReason is null
-            ? "\"status\":\"completed\""
-            : $"\"status\":\"incomplete\",\"incomplete_details\":{{\"reason\":\"{incompleteReason}\"}}";
+            ? $"\"status\":\"{status}\""
+            : $"\"status\":\"{status}\",\"incomplete_details\":{{\"reason\":\"{incompleteReason}\"}}";
 
         return "{\"id\":\"resp-1\",\"object\":\"response\",\"created_at\":1,\"model\":\"a-chat-model\","
             + outcome

@@ -4,7 +4,6 @@
 
 using MailFathom.AI.Decisions;
 using MailFathom.AI.UnitTests.TestDoubles;
-using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -13,9 +12,9 @@ namespace MailFathom.AI.UnitTests.Decisions;
 /// <summary>Covers how a decision pipeline is composed: in the order it was written, reachable through its layers, and owned by its outermost one.</summary>
 public sealed class DecisionClientBuilderTests
 {
-    private static readonly ChatMessage[] Input = [new(ChatRole.User, "Your parcel is waiting, pay the fee here.")];
+    private static readonly Microsoft.Extensions.AI.ChatMessage[] Input = [new(Microsoft.Extensions.AI.ChatRole.User, "Your parcel is waiting, pay the fee here.")];
 
-    private static readonly DecisionQuestion[] Questions = [DecisionQuestion.YesNo("spam", "Is this spam?")];
+    private static readonly MailFathom.AI.Decisions.DecisionQuestion[] Questions = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
 
     [Fact]
     public async Task Build_SeveralMiddlewares_RunsTheFirstWrittenOutermost()
@@ -23,7 +22,7 @@ public sealed class DecisionClientBuilderTests
         // Arrange
         var order = new List<string>();
         using var inner = ScriptedDecisionClient.AnsweringFirstOption();
-        using var client = new DecisionClientBuilder(inner)
+        using var client = new MailFathom.AI.Decisions.DecisionClientBuilder(inner)
             .Use(next => new RecordingDecisionClient(next, "outer", order))
             .Use(next => new RecordingDecisionClient(next, "inner", order))
             .Build();
@@ -41,7 +40,7 @@ public sealed class DecisionClientBuilderTests
     {
         // Arrange
         using var inner = ScriptedDecisionClient.AnsweringFirstOption();
-        using var client = new DecisionClientBuilder(inner)
+        using var client = new MailFathom.AI.Decisions.DecisionClientBuilder(inner)
             .Use(next => new RecordingDecisionClient(next, "only", []))
             .Build();
 
@@ -57,7 +56,7 @@ public sealed class DecisionClientBuilderTests
     {
         // Arrange
         using var inner = ScriptedDecisionClient.AnsweringFirstOption();
-        var client = new DecisionClientBuilder(inner)
+        var client = new MailFathom.AI.Decisions.DecisionClientBuilder(inner)
             .Use(next => new RecordingDecisionClient(next, "only", []))
             .Build();
 
@@ -79,21 +78,21 @@ public sealed class DecisionClientBuilderTests
         await using var provider = services.BuildServiceProvider();
 
         // Act
-        var client = provider.GetRequiredKeyedService<IDecisionClient>("spam");
+        var client = provider.GetRequiredKeyedService<MailFathom.AI.Decisions.IDecisionClient>("spam");
         await client.DecideAsync(Input, Questions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(["registered"], order);
-        Assert.Null(provider.GetService<IDecisionClient>());
+        Assert.Null(provider.GetService<MailFathom.AI.Decisions.IDecisionClient>());
     }
 
-    private sealed class RecordingDecisionClient(IDecisionClient innerClient, string name, List<string> order)
-        : DelegatingDecisionClient(innerClient)
+    private sealed class RecordingDecisionClient(MailFathom.AI.Decisions.IDecisionClient innerClient, string name, List<string> order)
+        : MailFathom.AI.Decisions.DelegatingDecisionClient(innerClient)
     {
-        public override Task<DecisionResponse> DecideAsync(
-            IEnumerable<ChatMessage> input,
-            IReadOnlyList<DecisionQuestion> questions,
-            DecisionOptions? options = null,
+        public override Task<MailFathom.AI.Decisions.DecisionResponse> DecideAsync(
+            IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
+            IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
+            MailFathom.AI.Decisions.DecisionOptions? options = null,
             CancellationToken cancellationToken = default)
         {
             order.Add(name);

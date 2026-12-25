@@ -5,7 +5,6 @@
 using System.Diagnostics;
 using MailFathom.AI.DecisionModels;
 using MailFathom.AI.Decisions;
-using Microsoft.Extensions.AI;
 
 namespace MailFathom.AI.Orchestration;
 
@@ -22,7 +21,7 @@ namespace MailFathom.AI.Orchestration;
 /// failure the attempts ended on, which is the one an operator acts on.
 /// </para>
 /// </remarks>
-internal sealed class ObservedDecisionClient : DelegatingDecisionClient
+internal sealed class ObservedDecisionClient : MailFathom.AI.Decisions.DelegatingDecisionClient
 {
     private readonly DecisionTelemetry telemetry;
     private readonly DecisionModelPlan plan;
@@ -36,7 +35,7 @@ internal sealed class ObservedDecisionClient : DelegatingDecisionClient
     /// <param name="timeProvider">Measures how long a call took.</param>
     /// <exception cref="ArgumentNullException">Thrown when an argument is <see langword="null" />.</exception>
     internal ObservedDecisionClient(
-        IDecisionClient innerClient,
+        MailFathom.AI.Decisions.IDecisionClient innerClient,
         DecisionTelemetry telemetry,
         DecisionModelPlan plan,
         TimeProvider timeProvider)
@@ -49,14 +48,14 @@ internal sealed class ObservedDecisionClient : DelegatingDecisionClient
         this.telemetry = telemetry;
         this.plan = plan;
         this.timeProvider = timeProvider;
-        this.providerName = innerClient.GetService<DecisionClientMetadata>()?.ProviderName ?? "unknown";
+        this.providerName = innerClient.GetService<MailFathom.AI.Decisions.DecisionClientMetadata>()?.ProviderName ?? "unknown";
     }
 
     /// <inheritdoc />
-    public override async Task<DecisionResponse> DecideAsync(
-        IEnumerable<ChatMessage> input,
-        IReadOnlyList<DecisionQuestion> questions,
-        DecisionOptions? options = null,
+    public override async Task<MailFathom.AI.Decisions.DecisionResponse> DecideAsync(
+        IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
+        IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
+        MailFathom.AI.Decisions.DecisionOptions? options = null,
         CancellationToken cancellationToken = default)
     {
         using var span = this.telemetry.ActivitySource.StartActivity(DecisionTelemetry.SpanName, ActivityKind.Client);
@@ -130,7 +129,7 @@ internal sealed class ObservedDecisionClient : DelegatingDecisionClient
         }
     }
 
-    private void CountTokens(string model, UsageDetails? usage)
+    private void CountTokens(string model, Microsoft.Extensions.AI.UsageDetails? usage)
     {
         if (usage is null)
         {

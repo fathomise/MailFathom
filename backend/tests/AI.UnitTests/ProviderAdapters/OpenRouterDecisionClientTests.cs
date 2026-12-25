@@ -10,7 +10,6 @@ using MailFathom.AI.Decisions;
 using MailFathom.AI.ProviderAdapters;
 using MailFathom.AI.Providers;
 using MailFathom.TestSupport;
-using Microsoft.Extensions.AI;
 using NSubstitute;
 using Xunit;
 
@@ -22,13 +21,13 @@ public sealed class OpenRouterDecisionClientTests
     private const string Alias = "decider";
     private const string Model = "vendor/decider-2026-10-01";
 
-    private static readonly ChatMessage[] Input = [new(ChatRole.User, "Your parcel is waiting, pay the fee here.")];
+    private static readonly Microsoft.Extensions.AI.ChatMessage[] Input = [new(Microsoft.Extensions.AI.ChatRole.User, "Your parcel is waiting, pay the fee here.")];
 
-    private static readonly DecisionQuestion[] Questions =
+    private static readonly MailFathom.AI.Decisions.DecisionQuestion[] Questions =
     [
-        DecisionQuestion.YesNo("spam", "Is this unsolicited bulk or deceptive mail?", "It is spam.", "It is wanted mail."),
-        DecisionQuestion.Choice("kind", "What kind of mail is it?", [new("phishing", "Asks for credentials or payment."), new("ordinary", string.Empty)]),
-        DecisionQuestion.Scale("urgency", "How urgent does it claim to be?", [new("low", string.Empty), new("medium", string.Empty), new("high", string.Empty)]),
+        MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this unsolicited bulk or deceptive mail?", "It is spam.", "It is wanted mail."),
+        MailFathom.AI.Decisions.DecisionQuestion.Choice("kind", "What kind of mail is it?", [new("phishing", "Asks for credentials or payment."), new("ordinary", string.Empty)]),
+        MailFathom.AI.Decisions.DecisionQuestion.Scale("urgency", "How urgent does it claim to be?", [new("low", string.Empty), new("medium", string.Empty), new("high", string.Empty)]),
     ];
 
     private const string WellFormedAnswer = """
@@ -56,9 +55,9 @@ public sealed class OpenRouterDecisionClientTests
         var response = await client.DecideAsync(Input, Questions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Equal(DecisionQuestion.Yes, response.AnswerTo("spam").Value);
-        Assert.Equal(0.92, response.AnswerTo("spam").Probabilities[DecisionQuestion.Yes], precision: 10);
-        Assert.Equal(0.08, response.AnswerTo("spam").Probabilities[DecisionQuestion.No], precision: 10);
+        Assert.Equal(MailFathom.AI.Decisions.DecisionQuestion.Yes, response.AnswerTo("spam").Value);
+        Assert.Equal(0.92, response.AnswerTo("spam").Probabilities[MailFathom.AI.Decisions.DecisionQuestion.Yes], precision: 10);
+        Assert.Equal(0.08, response.AnswerTo("spam").Probabilities[MailFathom.AI.Decisions.DecisionQuestion.No], precision: 10);
         Assert.Equal("phishing", response.AnswerTo("kind").Value);
         Assert.Equal("high", response.AnswerTo("urgency").Value);
         Assert.Equal(0.8, response.AnswerTo("urgency").Probabilities["high"], precision: 10);
@@ -129,7 +128,7 @@ public sealed class OpenRouterDecisionClientTests
         var response = await client.DecideAsync(Input, Questions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Equal(DecisionQuestion.No, response.AnswerTo("spam").Value);
+        Assert.Equal(MailFathom.AI.Decisions.DecisionQuestion.No, response.AnswerTo("spam").Value);
         Assert.False(response.AnswerTo("kind").IsAnswered);
         Assert.Empty(response.AnswerTo("kind").Probabilities);
         Assert.False(response.AnswerTo("urgency").IsAnswered);
@@ -238,10 +237,10 @@ public sealed class OpenRouterDecisionClientTests
         // Arrange
         using var handler = FakeHttpMessageHandler.AlwaysResponding(() => Json(HttpStatusCode.OK, WellFormedAnswer));
         using var client = ClientOver(handler);
-        DecisionQuestion[] tooMany =
+        MailFathom.AI.Decisions.DecisionQuestion[] tooMany =
         [
             .. Enumerable.Range(0, OpenRouterDecisionClient.MaximumQuestionsPerRequest + 1)
-                .Select(index => DecisionQuestion.YesNo($"question-{index}", "Is this spam?")),
+                .Select(index => MailFathom.AI.Decisions.DecisionQuestion.YesNo($"question-{index}", "Is this spam?")),
         ];
 
         // Act
@@ -258,10 +257,10 @@ public sealed class OpenRouterDecisionClientTests
         // Arrange
         using var handler = FakeHttpMessageHandler.AlwaysResponding(() => Json(HttpStatusCode.OK, WellFormedAnswer));
         using var client = ClientOver(handler);
-        var tooManyOptions = DecisionQuestion.Choice(
+        var tooManyOptions = MailFathom.AI.Decisions.DecisionQuestion.Choice(
             "kind",
             "What kind of mail is it?",
-            [.. Enumerable.Range(0, OpenRouterDecisionClient.MaximumOptionsPerQuestion + 1).Select(index => new DecisionQuestionOption($"kind-{index}", string.Empty))]);
+            [.. Enumerable.Range(0, OpenRouterDecisionClient.MaximumOptionsPerQuestion + 1).Select(index => new MailFathom.AI.Decisions.DecisionQuestionOption($"kind-{index}", string.Empty))]);
 
         // Act
         await Assert.ThrowsAsync<ArgumentException>(
@@ -309,7 +308,7 @@ public sealed class OpenRouterDecisionClientTests
         // Arrange
         using var handler = FakeHttpMessageHandler.AlwaysResponding(() => Json(HttpStatusCode.OK, WellFormedAnswer));
         using var client = ClientOver(handler);
-        ChatMessage[] withImage = [new(ChatRole.User, [new TextContent("see attached"), new DataContent(new byte[] { 1, 2, 3 }, "image/png")])];
+        Microsoft.Extensions.AI.ChatMessage[] withImage = [new(Microsoft.Extensions.AI.ChatRole.User, [new Microsoft.Extensions.AI.TextContent("see attached"), new Microsoft.Extensions.AI.DataContent(new byte[] { 1, 2, 3 }, "image/png")])];
 
         // Act
         await Assert.ThrowsAsync<ArgumentException>(
@@ -325,9 +324,9 @@ public sealed class OpenRouterDecisionClientTests
         // Arrange
         using var handler = FakeHttpMessageHandler.AlwaysResponding(() => Json(HttpStatusCode.OK, WellFormedAnswer));
         using var client = ClientOver(handler);
-        ChatMessage[] evidence =
+        Microsoft.Extensions.AI.ChatMessage[] evidence =
         [
-            new(ChatRole.User, [new DataContent(Encoding.UTF8.GetBytes("""{ "subject": "Parcel", "sender": "a@example.com" }"""), "application/json"), new TextContent("Pay the fee.")]),
+            new(Microsoft.Extensions.AI.ChatRole.User, [new Microsoft.Extensions.AI.DataContent(Encoding.UTF8.GetBytes("""{ "subject": "Parcel", "sender": "a@example.com" }"""), "application/json"), new Microsoft.Extensions.AI.TextContent("Pay the fee.")]),
         ];
 
         // Act
@@ -366,7 +365,7 @@ public sealed class OpenRouterDecisionClientTests
         using var client = ClientOver(handler);
 
         // Act
-        var metadata = client.GetService<DecisionClientMetadata>();
+        var metadata = client.GetService<MailFathom.AI.Decisions.DecisionClientMetadata>();
 
         // Assert
         Assert.Equal("openrouter", metadata?.ProviderName);

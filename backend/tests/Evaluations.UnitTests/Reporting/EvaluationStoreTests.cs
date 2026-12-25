@@ -10,7 +10,6 @@ using MailFathom.Evaluations.Providers;
 using MailFathom.Evaluations.Reporting;
 using MailFathom.Evaluations.UnitTests.Enrichment;
 using MailFathom.Evaluations.UnitTests.StructuredAnswers;
-using Microsoft.Extensions.AI;
 using Microsoft.Extensions.AI.Evaluation.Reporting;
 using Xunit;
 
@@ -194,8 +193,8 @@ public sealed class EvaluationStoreTests : IDisposable
     {
         // Arrange
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "only", []);
-        AITool[] before = [SearchTool("Finds mail.", SearchSchema)];
-        AITool[] after = [SearchTool("Finds mail by its sender.", SearchSchema)];
+        Microsoft.Extensions.AI.AITool[] before = [SearchTool("Finds mail.", SearchSchema)];
+        Microsoft.Extensions.AI.AITool[] after = [SearchTool("Finds mail by its sender.", SearchSchema)];
 
         // Act
         bool[] reached =
@@ -214,8 +213,8 @@ public sealed class EvaluationStoreTests : IDisposable
     {
         // Arrange
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "only", []);
-        AITool[] before = [SearchTool("Finds mail.", SearchSchema)];
-        AITool[] after = [SearchTool("Finds mail.", SearchSchema, name: "find_messages")];
+        Microsoft.Extensions.AI.AITool[] before = [SearchTool("Finds mail.", SearchSchema)];
+        Microsoft.Extensions.AI.AITool[] after = [SearchTool("Finds mail.", SearchSchema, name: "find_messages")];
 
         // Act
         bool[] reached =
@@ -234,8 +233,8 @@ public sealed class EvaluationStoreTests : IDisposable
     {
         // Arrange
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "only", []);
-        AITool[] before = [SearchTool("Finds mail.", SearchSchema)];
-        AITool[] after =
+        Microsoft.Extensions.AI.AITool[] before = [SearchTool("Finds mail.", SearchSchema)];
+        Microsoft.Extensions.AI.AITool[] after =
         [
             SearchTool("Finds mail.", """{"type":"object","properties":{"query":{"type":"string"},"limit":{"type":"integer"}}}"""),
         ];
@@ -260,7 +259,7 @@ public sealed class EvaluationStoreTests : IDisposable
         var iterationName = EvaluationStore.IterationNameFor(ScriptedStructuredAnswerRun.ModelUnderTest, repetition: 1);
         var cache = await reporting.ResponseCacheProvider!.GetCacheAsync(Held, iterationName, TestContext.Current.CancellationToken);
         using var earlier = ScriptedStructuredAnswerRun.Model("{}");
-        using var filedBefore = new DistributedCachingChatClient(earlier, cache)
+        using var filedBefore = new Microsoft.Extensions.AI.DistributedCachingChatClient(earlier, cache)
         {
             CacheKeyAdditionalValues = [ScriptedStructuredAnswerRun.ModelUnderTest, string.Empty],
         };
@@ -279,8 +278,8 @@ public sealed class EvaluationStoreTests : IDisposable
     {
         // Arrange
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "only", []);
-        var schema = ChatResponseFormat.ForJsonSchema(JsonElement.Parse(SearchSchema), "reply_draft");
-        var otherSchema = ChatResponseFormat.ForJsonSchema(JsonElement.Parse("""{"type":"object","properties":{"body":{"type":"array"}}}"""), "reply_draft");
+        var schema = Microsoft.Extensions.AI.ChatResponseFormat.ForJsonSchema(JsonElement.Parse(SearchSchema), "reply_draft");
+        var otherSchema = Microsoft.Extensions.AI.ChatResponseFormat.ForJsonSchema(JsonElement.Parse("""{"type":"object","properties":{"body":{"type":"array"}}}"""), "reply_draft");
 
         // Act
         bool[] reached =
@@ -301,8 +300,8 @@ public sealed class EvaluationStoreTests : IDisposable
     {
         // Arrange
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "only", []);
-        DecisionQuestion[] asked = [DecisionQuestion.YesNo("spam", "Is this spam?")];
-        DecisionQuestion[] reworded = [DecisionQuestion.YesNo("spam", "Would the recipient call this spam?")];
+        MailFathom.AI.Decisions.DecisionQuestion[] asked = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
+        MailFathom.AI.Decisions.DecisionQuestion[] reworded = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Would the recipient call this spam?")];
 
         // Act
         bool[] reached =
@@ -324,7 +323,7 @@ public sealed class EvaluationStoreTests : IDisposable
     public async Task CacheDecisionsOverAsync_AChangedModelAddressOrRepetitionCount_AsksTheModelAgain()
     {
         // Arrange
-        DecisionQuestion[] asked = [DecisionQuestion.YesNo("spam", "Is this spam?")];
+        MailFathom.AI.Decisions.DecisionQuestion[] asked = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "only", []);
         var declaringTwo = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "two", [], repetitions: 2);
         var plan = DeciderPlan();
@@ -348,7 +347,7 @@ public sealed class EvaluationStoreTests : IDisposable
     public async Task CacheDecisionsOverAsync_ADecisionAnEarlierRunAsked_TalliesItAsReplayed()
     {
         // Arrange
-        DecisionQuestion[] asked = [DecisionQuestion.YesNo("spam", "Is this spam?")];
+        MailFathom.AI.Decisions.DecisionQuestion[] asked = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
         await DecisionReachesTheModelAsync(EvaluationStore.OpenUnjudgedAt(this.store.FullName, "first", []), asked);
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "second", []);
 
@@ -408,7 +407,7 @@ public sealed class EvaluationStoreTests : IDisposable
         Justification = "Disposing the caching wrapper would dispose the model, which this method already disposes.")]
     private static async Task<bool> DecisionReachesTheModelAsync(
         ReportingConfiguration reporting,
-        DecisionQuestion[] questions,
+        MailFathom.AI.Decisions.DecisionQuestion[] questions,
         DecisionModelPlan? plan = null)
     {
         using var model = new CountingDecisionClient();
@@ -438,8 +437,8 @@ public sealed class EvaluationStoreTests : IDisposable
         ReportingConfiguration reporting,
         string scenarioName,
         ChatGenerationPlan? plan = null,
-        AITool[]? tools = null,
-        ChatResponseFormat? responseFormat = null)
+        Microsoft.Extensions.AI.AITool[]? tools = null,
+        Microsoft.Extensions.AI.ChatResponseFormat? responseFormat = null)
     {
         using var model = ScriptedStructuredAnswerRun.Model("{}");
         var asked = plan ?? ScriptedStructuredAnswerRun.PlanFor(ScriptedStructuredAnswerRun.ModelUnderTest);
@@ -454,35 +453,35 @@ public sealed class EvaluationStoreTests : IDisposable
 
         await cached.GetResponseAsync(
             [Question],
-            tools is null && responseFormat is null ? null : new ChatOptions { Tools = tools, ResponseFormat = responseFormat },
+            tools is null && responseFormat is null ? null : new Microsoft.Extensions.AI.ChatOptions { Tools = tools, ResponseFormat = responseFormat },
             TestContext.Current.CancellationToken);
 
         return model.Requests > 0;
     }
 
-    private static ChatMessage Question => new(ChatRole.User, "What is this about?");
+    private static Microsoft.Extensions.AI.ChatMessage Question => new(Microsoft.Extensions.AI.ChatRole.User, "What is this about?");
 
-    private static AIFunctionDeclaration SearchTool(string description, string schema, string name = "search_mail") =>
-        AIFunctionFactory.CreateDeclaration(name, description, JsonElement.Parse(schema));
+    private static Microsoft.Extensions.AI.AIFunctionDeclaration SearchTool(string description, string schema, string name = "search_mail") =>
+        Microsoft.Extensions.AI.AIFunctionFactory.CreateDeclaration(name, description, JsonElement.Parse(schema));
 
     /// <summary>A decision model answering yes to everything, counting how often it was asked.</summary>
-    private sealed class CountingDecisionClient : IDecisionClient
+    private sealed class CountingDecisionClient : MailFathom.AI.Decisions.IDecisionClient
     {
         public int Requests { get; private set; }
 
-        public Task<DecisionResponse> DecideAsync(
-            IEnumerable<ChatMessage> input,
-            IReadOnlyList<DecisionQuestion> questions,
-            DecisionOptions? options = null,
+        public Task<MailFathom.AI.Decisions.DecisionResponse> DecideAsync(
+            IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
+            IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
+            MailFathom.AI.Decisions.DecisionOptions? options = null,
             CancellationToken cancellationToken = default)
         {
             this.Requests++;
 
-            return Task.FromResult(new DecisionResponse(
-                [.. questions.Select(question => new DecisionAnswer(
+            return Task.FromResult(new MailFathom.AI.Decisions.DecisionResponse(
+                [.. questions.Select(question => new MailFathom.AI.Decisions.DecisionAnswer(
                     question.Id,
-                    DecisionQuestion.Yes,
-                    new Dictionary<string, double> { [DecisionQuestion.Yes] = 1, [DecisionQuestion.No] = 0 }))]));
+                    MailFathom.AI.Decisions.DecisionQuestion.Yes,
+                    new Dictionary<string, double> { [MailFathom.AI.Decisions.DecisionQuestion.Yes] = 1, [MailFathom.AI.Decisions.DecisionQuestion.No] = 0 }))]));
         }
 
         public object? GetService(Type serviceType, object? serviceKey = null) => null;

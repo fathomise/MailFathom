@@ -7,7 +7,6 @@ using System.Globalization;
 using MailFathom.AI.DecisionModels;
 using MailFathom.AI.Orchestration;
 using MailFathom.AI.UnitTests.TestDoubles;
-using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
 
@@ -23,9 +22,9 @@ public sealed class ObservedDecisionClientTests
     private const string Evidence = "Your parcel is waiting, pay the fee here.";
     private const string Instruction = "Is this unsolicited bulk or deceptive mail?";
 
-    private static readonly ChatMessage[] Input = [new(ChatRole.User, Evidence)];
+    private static readonly Microsoft.Extensions.AI.ChatMessage[] Input = [new(Microsoft.Extensions.AI.ChatRole.User, Evidence)];
 
-    private static readonly DecisionQuestion[] Questions = [DecisionQuestion.YesNo("spam", Instruction)];
+    private static readonly MailFathom.AI.Decisions.DecisionQuestion[] Questions = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", Instruction)];
 
     private static readonly DecisionModelPlan Plan = new("decider", Address: null, "vendor/decider-2026-10-01", TimeSpan.FromSeconds(30), 32_000);
 
@@ -85,7 +84,7 @@ public sealed class ObservedDecisionClientTests
         using var published = new PublishedDecisionTelemetry();
         using var inner = ScriptedDecisionClient.Throwing(new DecisionFailedException("decider", DecisionFailure.AnswerUnreadable)
         {
-            Usage = new UsageDetails { InputTokenCount = 90, OutputTokenCount = 0 },
+            Usage = new Microsoft.Extensions.AI.UsageDetails { InputTokenCount = 90, OutputTokenCount = 0 },
         });
         using var client = new ObservedDecisionClient(inner, published.Telemetry, Plan, new FakeTimeProvider());
 
@@ -161,7 +160,7 @@ public sealed class ObservedDecisionClientTests
             .Select(value => Convert.ToString(value, CultureInfo.InvariantCulture))
             .ToArray();
         Assert.NotEmpty(values);
-        Assert.DoesNotContain(values, value => value is Evidence or Instruction or DecisionQuestion.Yes);
+        Assert.DoesNotContain(values, value => value is Evidence or Instruction or MailFathom.AI.Decisions.DecisionQuestion.Yes);
     }
 
 }

@@ -7,7 +7,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using MailFathom.AI.Chat;
 using MailFathom.AI.DecisionModels;
-using MailFathom.AI.Decisions;
 using MailFathom.AI.Providers;
 using MailFathom.Evaluations.Judging;
 using MailFathom.Evaluations.Providers;
@@ -223,9 +222,9 @@ internal static class EvaluationStore
         "Reliability",
         "CA2000:Dispose objects before losing scope",
         Justification = "Disposing the caching wrapper would dispose the caller's model client, which the scenario does not own.")]
-    public static async Task<IChatClient> CacheOverAsync(
+    public static async Task<Microsoft.Extensions.AI.IChatClient> CacheOverAsync(
         ReportingConfiguration reporting,
-        IChatClient model,
+        Microsoft.Extensions.AI.IChatClient model,
         ChatGenerationPlan plan,
         string scenarioName,
         string iterationName,
@@ -267,9 +266,9 @@ internal static class EvaluationStore
         "Reliability",
         "CA2000:Dispose objects before losing scope",
         Justification = "Disposing the caching wrapper would dispose the caller's model client, which the scenario does not own.")]
-    public static async Task<IDecisionClient> CacheDecisionsOverAsync(
+    public static async Task<MailFathom.AI.Decisions.IDecisionClient> CacheDecisionsOverAsync(
         ReportingConfiguration reporting,
-        IDecisionClient model,
+        MailFathom.AI.Decisions.IDecisionClient model,
         DecisionModelPlan plan,
         string scenarioName,
         string iterationName,

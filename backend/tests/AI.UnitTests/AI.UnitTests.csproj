@@ -9,7 +9,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\..\src\AI\Decisions\DecisionTypeAliases.cs" Link="DecisionTypeAliases.cs" />
     <Compile Include="..\shared\StubMailCategories.cs" Link="StubMailCategories.cs" />
     <Compile Include="..\shared\AdversarialMailCorpus.cs" Link="AdversarialMailCorpus.cs" />
     <Compile Include="..\shared\AdversarialMessage.cs" Link="AdversarialMessage.cs" />

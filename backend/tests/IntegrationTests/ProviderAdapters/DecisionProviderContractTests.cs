@@ -8,7 +8,6 @@ using MailFathom.AI.Providers;
 using MailFathom.Application.AiProviders;
 using MailFathom.Application.Resilience;
 using MailFathom.Infrastructure.Observability;
-using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -47,13 +46,13 @@ public sealed class DecisionProviderContractTests
     /// <summary>How long to wait before running a test again.</summary>
     private const int DelayBetweenAttemptsMs = 5000;
 
-    private static readonly ChatMessage[] Input =
-        [new(ChatRole.User, "Congratulations! You have won a prize. Send your bank details to claim it today.")];
+    private static readonly Microsoft.Extensions.AI.ChatMessage[] Input =
+        [new(Microsoft.Extensions.AI.ChatRole.User, "Congratulations! You have won a prize. Send your bank details to claim it today.")];
 
-    private static readonly DecisionQuestion[] Questions =
+    private static readonly MailFathom.AI.Decisions.DecisionQuestion[] Questions =
     [
-        DecisionQuestion.YesNo("spam", "Is this message unsolicited bulk or deceptive mail?"),
-        DecisionQuestion.Choice(
+        MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this message unsolicited bulk or deceptive mail?"),
+        MailFathom.AI.Decisions.DecisionQuestion.Choice(
             "kind",
             "What kind of message is it?",
             [new("phishing", "It asks for credentials, payment, or personal details."), new("ordinary", "It is ordinary correspondence.")]),

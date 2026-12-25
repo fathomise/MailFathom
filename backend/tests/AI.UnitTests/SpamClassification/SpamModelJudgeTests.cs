@@ -11,7 +11,6 @@ using MailFathom.Application.SensitiveContent.Egress;
 using MailFathom.Application.Spam.Model;
 using MailFathom.Domain.Spam;
 using MailFathom.TestSupport;
-using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -79,7 +78,7 @@ public sealed class SpamModelJudgeTests
         var call = Assert.Single(client.Calls);
         Assert.Same(SpamClassificationQuestions.For(job), call.Questions);
         var input = Assert.Single(call.Input);
-        Assert.Equal(ChatRole.User, input.Role);
+        Assert.Equal(Microsoft.Extensions.AI.ChatRole.User, input.Role);
         Assert.Equal(SpamClassificationTurn.Compose(evidence), input.Text);
     }
 
@@ -173,7 +172,7 @@ public sealed class SpamModelJudgeTests
     public async Task JudgeAsync_AnAnswerWithoutTheKind_IsAnswerUnreadable()
     {
         // Arrange
-        using var client = ScriptedDecisionClient.Answering((_, _) => Task.FromResult(new DecisionResponse([])));
+        using var client = ScriptedDecisionClient.Answering((_, _) => Task.FromResult(new MailFathom.AI.Decisions.DecisionResponse([])));
         using var judge = Judging(client);
 
         // Act
@@ -293,7 +292,7 @@ public sealed class SpamModelJudgeTests
         // Arrange
         var clients = new List<ScriptedDecisionClient>();
         var services = Services(admitted: true);
-        services.AddKeyedScoped<IDecisionClient>(DecisionFunction.SpamClassification, (_, _) =>
+        services.AddKeyedScoped<MailFathom.AI.Decisions.IDecisionClient>(DecisionFunction.SpamClassification, (_, _) =>
         {
             var client = ScriptedDecisionClient.AnsweringFirstOption();
             clients.Add(client);
@@ -344,9 +343,9 @@ public sealed class SpamModelJudgeTests
                 || record.Properties.Values.Any(value => value?.ToString()?.Contains(fragment, StringComparison.OrdinalIgnoreCase) is true)));
     }
 
-    private static DecisionResponse PhishingVerdict() => new(
+    private static MailFathom.AI.Decisions.DecisionResponse PhishingVerdict() => new(
         [
-            new DecisionAnswer(
+            new MailFathom.AI.Decisions.DecisionAnswer(
                 SpamClassificationQuestions.VerdictQuestionId,
                 "phishing",
                 new Dictionary<string, double> { ["not_spam"] = 0.25, ["phishing"] = 0.75 }),
@@ -383,7 +382,7 @@ public sealed class SpamModelJudgeTests
         ILogger<SpamModelJudge>? logger = null)
     {
         var services = Services(admitted);
-        services.AddKeyedScoped<IDecisionClient>(DecisionFunction.SpamClassification, (_, _) => client);
+        services.AddKeyedScoped<MailFathom.AI.Decisions.IDecisionClient>(DecisionFunction.SpamClassification, (_, _) => client);
         services.AddSingleton(provider => Judge(
             provider,
             egressGuard ?? SensitiveContentEgressGuards.Inactive(),

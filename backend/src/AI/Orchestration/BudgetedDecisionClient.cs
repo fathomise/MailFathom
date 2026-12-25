@@ -3,6 +3,7 @@
 // Project repository: https://github.com/fathomise/MailFathom
 
 using MailFathom.AI.DecisionModels;
+using MailFathom.AI.Decisions;
 using MailFathom.Application.Chat;
 using MailFathom.Application.Retrieval.AskMail;
 

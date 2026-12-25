@@ -9,10 +9,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\..\src\AI\Decisions\DecisionTypeAliases.cs" Link="DecisionTypeAliases.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Evaluations\Evaluations.csproj" />
   </ItemGroup>
 </Project>

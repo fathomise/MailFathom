@@ -6,9 +6,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json.Nodes;
 using MailFathom.AI.DecisionModels;
-using MailFathom.AI.Decisions;
 using MailFathom.AI.Providers;
-using Microsoft.Extensions.AI;
 
 namespace MailFathom.AI.ProviderAdapters;
 
@@ -21,7 +19,7 @@ namespace MailFathom.AI.ProviderAdapters;
 /// when OpenAI's standard Decisions contract is served by OpenRouter, and issue #2675 is that exit — it replaces this
 /// adapter and touches nothing above it. Everything OpenRouter calls its own therefore stops in this file: the route,
 /// the question types <c>noul</c>, <c>choice</c>, and <c>score</c>, the <c>state</c> and <c>criteria</c> members, and
-/// the routing block. Nothing of it crosses <see cref="IDecisionClient" />.
+/// the routing block. Nothing of it crosses <see cref="MailFathom.AI.Decisions.IDecisionClient" />.
 /// </para>
 /// <para>
 /// The contract is alpha and carries no stability commitment, which is why the reading is strict rather than generous:
@@ -41,7 +39,7 @@ namespace MailFathom.AI.ProviderAdapters;
 /// request into, and <see cref="ResilientDecisionClient" /> is what turns it into a decision failure.
 /// </para>
 /// </remarks>
-internal sealed class OpenRouterDecisionClient : IDecisionClient
+internal sealed class OpenRouterDecisionClient : MailFathom.AI.Decisions.IDecisionClient
 {
     /// <summary>Names the registered transport a decision request is sent over.</summary>
     /// <remarks>Declared by the consumer for the reason <see cref="ProviderChatModelClient.TransportName" /> gives.</remarks>
@@ -89,10 +87,10 @@ internal sealed class OpenRouterDecisionClient : IDecisionClient
     }
 
     /// <inheritdoc />
-    public async Task<DecisionResponse> DecideAsync(
-        IEnumerable<ChatMessage> input,
-        IReadOnlyList<DecisionQuestion> questions,
-        DecisionOptions? options = null,
+    public async Task<MailFathom.AI.Decisions.DecisionResponse> DecideAsync(
+        IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
+        IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
+        MailFathom.AI.Decisions.DecisionOptions? options = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -123,9 +121,9 @@ internal sealed class OpenRouterDecisionClient : IDecisionClient
             return null;
         }
 
-        if (serviceType == typeof(DecisionClientMetadata))
+        if (serviceType == typeof(MailFathom.AI.Decisions.DecisionClientMetadata))
         {
-            return new DecisionClientMetadata(ProviderName, this.route, this.plan.Model);
+            return new MailFathom.AI.Decisions.DecisionClientMetadata(ProviderName, this.route, this.plan.Model);
         }
 
         return serviceType.IsInstanceOfType(this) ? this : null;
@@ -137,9 +135,9 @@ internal sealed class OpenRouterDecisionClient : IDecisionClient
     {
     }
 
-    private static void RequireWithinBounds(IReadOnlyList<DecisionQuestion> questions)
+    private static void RequireWithinBounds(IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions)
     {
-        DecisionQuestion.RequireUsable(questions);
+        MailFathom.AI.Decisions.DecisionQuestion.RequireUsable(questions);
 
         if (questions.Count > MaximumQuestionsPerRequest)
         {
@@ -157,7 +155,7 @@ internal sealed class OpenRouterDecisionClient : IDecisionClient
     }
 
     /// <summary>Writes the request body in OpenRouter's shape.</summary>
-    private static string ComposeRequest(string model, IReadOnlyList<ChatMessage> input, IReadOnlyList<DecisionQuestion> questions)
+    private static string ComposeRequest(string model, IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> input, IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions)
     {
         var asked = new JsonObject();
 
@@ -187,7 +185,7 @@ internal sealed class OpenRouterDecisionClient : IDecisionClient
     /// one member of its own. Anything else — an image above all — is refused rather than dropped, because content a
     /// caller handed over and this adapter silently left out is an answer about less than the caller thinks it asked.
     /// </remarks>
-    private static JsonObject ComposeState(IReadOnlyList<ChatMessage> input)
+    private static JsonObject ComposeState(IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> input)
     {
         var state = new JsonObject();
         var texts = new List<string>();
@@ -196,15 +194,15 @@ internal sealed class OpenRouterDecisionClient : IDecisionClient
         {
             switch (content)
             {
-                case TextContent { Text: { Length: > 0 } text }:
+                case Microsoft.Extensions.AI.TextContent { Text: { Length: > 0 } text }:
                     texts.Add(text);
                     break;
 
-                case DataContent data when data.HasTopLevelMediaType("application") && data.MediaType.EndsWith("json", StringComparison.OrdinalIgnoreCase):
+                case Microsoft.Extensions.AI.DataContent data when data.HasTopLevelMediaType("application") && data.MediaType.EndsWith("json", StringComparison.OrdinalIgnoreCase):
                     MergeMembers(state, data);
                     break;
 
-                case TextContent:
+                case Microsoft.Extensions.AI.TextContent:
                     break;
 
                 default:
@@ -234,7 +232,7 @@ internal sealed class OpenRouterDecisionClient : IDecisionClient
         return state;
     }
 
-    private static void MergeMembers(JsonObject state, DataContent data)
+    private static void MergeMembers(JsonObject state, Microsoft.Extensions.AI.DataContent data)
     {
         if (JsonNode.Parse(data.Data.Span) is not JsonObject members)
         {
@@ -254,17 +252,17 @@ internal sealed class OpenRouterDecisionClient : IDecisionClient
         }
     }
 
-    private static JsonObject ComposeQuestion(DecisionQuestion question) => question.Kind switch
+    private static JsonObject ComposeQuestion(MailFathom.AI.Decisions.DecisionQuestion question) => question.Kind switch
     {
-        DecisionQuestionKind.YesNo => ComposeYesNo(question),
-        DecisionQuestionKind.Choice => new JsonObject
+        MailFathom.AI.Decisions.DecisionQuestionKind.YesNo => ComposeYesNo(question),
+        MailFathom.AI.Decisions.DecisionQuestionKind.Choice => new JsonObject
         {
             ["type"] = "choice",
             ["instructions"] = question.Instructions,
             ["criteria"] = new JsonObject(question.Options.Select(option =>
                 KeyValuePair.Create(option.Value, (JsonNode?)DescriptionOf(option)))),
         },
-        DecisionQuestionKind.Scale => new JsonObject
+        MailFathom.AI.Decisions.DecisionQuestionKind.Scale => new JsonObject
         {
             ["type"] = "score",
             ["instructions"] = question.Instructions,
@@ -273,7 +271,7 @@ internal sealed class OpenRouterDecisionClient : IDecisionClient
         _ => throw new ArgumentOutOfRangeException(nameof(question), question.Kind, "No decision question of this kind exists."),
     };
 
-    private static JsonObject ComposeYesNo(DecisionQuestion question)
+    private static JsonObject ComposeYesNo(MailFathom.AI.Decisions.DecisionQuestion question)
     {
         var composed = new JsonObject
         {
@@ -281,8 +279,8 @@ internal sealed class OpenRouterDecisionClient : IDecisionClient
             ["instructions"] = question.Instructions,
         };
 
-        var yes = question.Options.Single(option => option.Value == DecisionQuestion.Yes);
-        var no = question.Options.Single(option => option.Value == DecisionQuestion.No);
+        var yes = question.Options.Single(option => option.Value == MailFathom.AI.Decisions.DecisionQuestion.Yes);
+        var no = question.Options.Single(option => option.Value == MailFathom.AI.Decisions.DecisionQuestion.No);
 
         // Both or neither, because the contract requires the pair once criteria are written at all.
         if (yes.Description.Length > 0 || no.Description.Length > 0)
@@ -298,7 +296,7 @@ internal sealed class OpenRouterDecisionClient : IDecisionClient
     }
 
     /// <summary>Names an option to the model by its description, or by its value where it carries none.</summary>
-    private static string DescriptionOf(DecisionQuestionOption option) =>
+    private static string DescriptionOf(MailFathom.AI.Decisions.DecisionQuestionOption option) =>
         option.Description.Length > 0 ? option.Description : option.Value;
 
     /// <summary>Sends one request and returns the body of a successful answer.</summary>
