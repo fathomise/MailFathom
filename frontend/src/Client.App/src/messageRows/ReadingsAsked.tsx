@@ -312,7 +312,7 @@ function useCitedEvidence(session: ClientSession, transport: MailFathomTransport
     const [attempt, setAttempt] = useState(0);
     const [answer, setAnswer] = useState<EvidenceAnswer | null>(null);
 
-    const standing = answer !== null && answer.asking === asking && answer.attempt === attempt ? answer : null;
+    const standing = answer?.asking === asking && answer.attempt === attempt ? answer : null;
 
     useEffect(() => {
         if (asking === '') {

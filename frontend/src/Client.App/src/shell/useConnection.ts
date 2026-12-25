@@ -448,10 +448,7 @@ export function useConnection(
     const connection = current ? answered : nothingRead;
 
     const unanswered =
-        online &&
-        standingUnanswered !== null &&
-        standingUnanswered.presentedAt === baseAddress &&
-        standingUnanswered.presenting === presenting;
+        online && standingUnanswered?.presentedAt === baseAddress && standingUnanswered.presenting === presenting;
     const unansweredSince = unanswered ? standingUnanswered.since : null;
 
     // Only a deployment that did not answer is reached for again. A credential it refused, a grant it does not hold,

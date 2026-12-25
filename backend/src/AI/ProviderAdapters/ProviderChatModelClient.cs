@@ -350,12 +350,11 @@ internal sealed class ProviderChatModelClient : IChatModelClient
     /// something the provider did not. A tool call falls here too, because this boundary offers no tools, so a provider
     /// answering with one has answered something nothing asked for.
     /// <para>
-    /// Which reason arrives depends on the API the endpoint declared, and the null branch is where that shows. Chat
-    /// completions always names one — the client refuses a <c>finish_reason</c> of JSON null and substitutes its own
-    /// default for an absent one — while the responses API reports an outcome instead: a response that stopped early
-    /// says why, and one that simply finished names nothing and arrives here as null. Reporting that as
-    /// <see cref="ChatGenerationStop.Completed" /> would claim the model finished on a surface that never said so, which
-    /// is the same claim this method refuses to make everywhere else.
+    /// Both APIs an endpoint may declare name one for an answer that finished. Chat completions always does — the client
+    /// refuses a <c>finish_reason</c> of JSON null and substitutes its own default for an absent one — while the
+    /// responses API reports an outcome instead: a response that stopped early says why, and the client reads a status
+    /// of <c>completed</c> as the stop. What still arrives as null is a response whose status is neither, and nothing
+    /// said that one finished.
     /// </para>
     /// </remarks>
     private static ChatGenerationStop ToGenerationStop(Microsoft.Extensions.AI.ChatFinishReason? finishReason) =>

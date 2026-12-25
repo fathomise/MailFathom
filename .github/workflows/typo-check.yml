@@ -200,7 +200,7 @@ jobs:
           # The exclusions the configuration declares are applied here, and here is the only place
           # they can reach a pull request: `typos` applies them to the walk it does over a directory
           # and reads a path named on the command line whether they say so or not. `--force-exclude`
-          # is what would change that, and `crate-ci/typos@v1.48.0` passes no such flag through — its
+          # is what would change that, and `crate-ci/typos@v1.53.0` passes no such flag through — its
           # entrypoint forwards `--isolated`, `--write-changes`, and `--config` and nothing else. They
           # are read out of the file rather than repeated here, so which paths are exempt stays one
           # decision in one place rather than one that depends on how the run was started. `tomllib`
@@ -286,7 +286,7 @@ jobs:
       # formatter is what fails the job.
       - name: Check those files for typos
         if: steps.changed-files.outputs.files != ''
-        uses: crate-ci/typos@v1.48.0
+        uses: crate-ci/typos@v1.53.0
         with:
           files: ${{ steps.changed-files.outputs.files }}
           # Named rather than discovered. `typos` looks for a configuration file only under the names

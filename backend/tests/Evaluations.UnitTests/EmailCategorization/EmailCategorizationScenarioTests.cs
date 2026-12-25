@@ -4,7 +4,6 @@
 
 using System.Text.RegularExpressions;
 using MailFathom.AI.DecisionModels;
-using MailFathom.AI.Decisions;
 using MailFathom.Domain.Accounts;
 using MailFathom.Domain.Categories;
 using MailFathom.Evaluations.Corpus;

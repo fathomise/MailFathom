@@ -3,7 +3,6 @@
 // Project repository: https://github.com/fathomise/MailFathom
 
 using MailFathom.AI.DecisionModels;
-using MailFathom.AI.Decisions;
 using MailFathom.Application.AiProviders;
 using MailFathom.Application.Resilience;
 using MailFathom.Domain.Failures;

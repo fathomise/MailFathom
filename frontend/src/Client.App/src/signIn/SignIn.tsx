@@ -468,7 +468,7 @@ export function SignIn({
     // What this deployment offers, read during render from what was published for the address on the screen. An answer
     // published for a different address is not read at all, and a deployment that published nothing is an older one —
     // which offers a password, because that is what every deployment before this route offered.
-    const offered = published !== null && published.address === askedAddress ? published : null;
+    const offered = published?.address === askedAddress ? published : null;
     const acceptsPassword = offered?.methods?.acceptsPassword ?? true;
 
     // What the deployment said it offers, which is read apart from what this head can actually draw a control for: the

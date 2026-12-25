@@ -4,7 +4,6 @@
 
 using System.Diagnostics.CodeAnalysis;
 using MailFathom.AI.DecisionModels;
-using MailFathom.AI.Decisions;
 using MailFathom.AI.ProviderAdapters;
 using MailFathom.AI.Providers;
 using MailFathom.Application.Resilience;

@@ -21,13 +21,13 @@ public sealed class CandidateSettingsValidatorTests
 {
     /// <summary>A configuration naming nothing is what a deployment that configured nothing runs, so it is usable.</summary>
     [Fact]
-    public void FindErrors_AConfigurationNamingNothing_FindsNothing()
+    public async Task FindErrorsAsync_AConfigurationNamingNothing_FindsNothing()
     {
         // Arrange
         var validator = Validator();
 
         // Act
-        var errors = validator.FindErrors(Compose(new()));
+        var errors = await validator.FindErrorsAsync(Compose(new()), TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Empty(errors);
@@ -35,13 +35,13 @@ public sealed class CandidateSettingsValidatorTests
 
     /// <summary>A property no section defines is refused by the strict binding, and the message names the key.</summary>
     [Fact]
-    public void FindErrors_APropertyNoSectionDefines_NamesIt()
+    public async Task FindErrorsAsync_APropertyNoSectionDefines_NamesIt()
     {
         // Arrange
         var validator = Validator();
 
         // Act
-        var errors = validator.FindErrors(Compose(new() { ["MailboxSearch:SnippetsPerEmails"] = "3" }));
+        var errors = await validator.FindErrorsAsync(Compose(new() { ["MailboxSearch:SnippetsPerEmails"] = "3" }), TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains(errors, error => error.Contains("SnippetsPerEmails", StringComparison.Ordinal));
@@ -49,13 +49,13 @@ public sealed class CandidateSettingsValidatorTests
 
     /// <summary>A value outside the range its data annotation states is refused.</summary>
     [Fact]
-    public void FindErrors_AValueOutsideItsRange_NamesTheSetting()
+    public async Task FindErrorsAsync_AValueOutsideItsRange_NamesTheSetting()
     {
         // Arrange
         var validator = Validator();
 
         // Act
-        var errors = validator.FindErrors(Compose(new() { ["MailboxSearch:SnippetsPerEmail"] = "-1" }));
+        var errors = await validator.FindErrorsAsync(Compose(new() { ["MailboxSearch:SnippetsPerEmail"] = "-1" }), TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains(errors, error => error.Contains("SnippetsPerEmail", StringComparison.Ordinal));
@@ -66,13 +66,13 @@ public sealed class CandidateSettingsValidatorTests
     /// container constructs that one too — with the detectors this deployment registered rather than with none.
     /// </summary>
     [Fact]
-    public void FindErrors_AScannerNoRegisteredDetectorServes_NamesIt()
+    public async Task FindErrorsAsync_AScannerNoRegisteredDetectorServes_NamesIt()
     {
         // Arrange
         var validator = Validator();
 
         // Act
-        var errors = validator.FindErrors(Compose(new() { ["SensitiveContent:Secrets:Enabled"] = "true" }));
+        var errors = await validator.FindErrorsAsync(Compose(new() { ["SensitiveContent:Secrets:Enabled"] = "true" }), TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains(errors, error => error.Contains("no detector", StringComparison.Ordinal));
@@ -80,7 +80,7 @@ public sealed class CandidateSettingsValidatorTests
 
     /// <summary>The same scanner is usable where a detector serves it, so the rule reads the catalogs it was given.</summary>
     [Fact]
-    public void FindErrors_AScannerARegisteredDetectorServes_FindsNothing()
+    public async Task FindErrorsAsync_AScannerARegisteredDetectorServes_FindsNothing()
     {
         // Arrange
         var validator = Validator(new StubSensitiveContentCatalog(
@@ -88,7 +88,7 @@ public sealed class CandidateSettingsValidatorTests
             [StubSensitiveContentCatalog.Declare("Credentials", detectedByDefault: true, "ApiKey")]));
 
         // Act
-        var errors = validator.FindErrors(Compose(new() { ["SensitiveContent:Secrets:Enabled"] = "true" }));
+        var errors = await validator.FindErrorsAsync(Compose(new() { ["SensitiveContent:Secrets:Enabled"] = "true" }), TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Empty(errors);
@@ -100,18 +100,19 @@ public sealed class CandidateSettingsValidatorTests
     /// aggregate rather than as one.
     /// </summary>
     [Fact]
-    public void FindErrors_ACandidateTwoBoundSectionsBothRefuse_NamesBoth()
+    public async Task FindErrorsAsync_ACandidateTwoBoundSectionsBothRefuse_NamesBoth()
     {
         // Arrange
         var validator = Validator();
 
         // Act
-        var errors = validator.FindErrors(
+        var errors = await validator.FindErrorsAsync(
             Compose(new()
             {
                 ["MailboxSearch:SnippetsPerEmail"] = "-1",
                 ["MailSynchronization:MaxConcurrentAccounts"] = "0",
-            }));
+            }),
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains(errors, error => error.Contains("SnippetsPerEmail", StringComparison.Ordinal));
@@ -123,20 +124,21 @@ public sealed class CandidateSettingsValidatorTests
     /// the process would hold a socket and serve nothing on it, and no options validator can reach that.
     /// </summary>
     [Fact]
-    public void FindErrors_ACandidateThatWouldServeNothing_NamesTheSurfaces()
+    public async Task FindErrorsAsync_ACandidateThatWouldServeNothing_NamesTheSurfaces()
     {
         // Arrange
         var validator = Validator();
 
         // Act
-        var errors = validator.FindErrors(
+        var errors = await validator.FindErrorsAsync(
             Compose(new()
             {
                 ["McpEndpoint:Enabled"] = "false",
                 ["AdminEndpoint:Enabled"] = "false",
                 ["ClientEndpoint:Enabled"] = "false",
                 ["HealthEndpoints:Enabled"] = "false",
-            }));
+            }),
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains(errors, error => error.Contains("No network surface is enabled", StringComparison.Ordinal));
@@ -147,18 +149,19 @@ public sealed class CandidateSettingsValidatorTests
     /// still carrying one — however unreadable — is not refused for it, exactly as a start is not.
     /// </summary>
     [Fact]
-    public void FindErrors_ASectionStillDeclaringRules_FindsNothingAboutThem()
+    public async Task FindErrorsAsync_ASectionStillDeclaringRules_FindsNothingAboutThem()
     {
         // Arrange
         var validator = Validator();
 
         // Act
-        var errors = validator.FindErrors(
+        var errors = await validator.FindErrorsAsync(
             Compose(new()
             {
                 ["MailRules:Rules:0:Name"] = "unreadable",
                 ["MailRules:Rules:0:Condition"] = "NoSuchFact == (",
-            }));
+            }),
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.DoesNotContain(errors, error => error.Contains("MailRules", StringComparison.Ordinal));
@@ -171,20 +174,21 @@ public sealed class CandidateSettingsValidatorTests
     /// anyway would collide on the empty key and leave this port raising rather than refusing.
     /// </summary>
     [Fact]
-    public void FindErrors_TwoHttpsProfilesTheSectionAlreadyRefuses_IsAnErrorRatherThanAnException()
+    public async Task FindErrorsAsync_TwoHttpsProfilesTheSectionAlreadyRefuses_IsAnErrorRatherThanAnException()
     {
         // Arrange
         var validator = Validator();
 
         // Act
-        var errors = validator.FindErrors(
+        var errors = await validator.FindErrorsAsync(
             Compose(new()
             {
                 ["McpEndpoint:Enabled"] = "true",
                 ["McpEndpoint:Transport"] = "HttpAndHttps",
                 ["McpEndpoint:Https:Endpoints:0:Port"] = "8443",
                 ["McpEndpoint:Https:Endpoints:1:Port"] = "8444",
-            }));
+            }),
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains(errors, error => error.Contains("McpEndpoint:Https:Endpoints", StringComparison.Ordinal));
@@ -197,17 +201,18 @@ public sealed class CandidateSettingsValidatorTests
     /// is what has to take that refusal for a candidate.
     /// </summary>
     [Fact]
-    public void FindErrors_AnUnknownKeyInTheChatSection_IsRefused()
+    public async Task FindErrorsAsync_AnUnknownKeyInTheChatSection_IsRefused()
     {
         // Arrange
         var validator = Validator();
 
         // Act
-        var errors = validator.FindErrors(
+        var errors = await validator.FindErrorsAsync(
             Compose(new()
             {
                 ["Chat:ModelName"] = "gpt-4o-mini",
-            }));
+            }),
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains(errors, error => error.Contains("ModelName", StringComparison.Ordinal));
@@ -220,18 +225,19 @@ public sealed class CandidateSettingsValidatorTests
     /// candidate with the second of its two mistakes while a start answers with the first.
     /// </summary>
     [Fact]
-    public void FindErrors_AWithdrawnUserSectionBesideAnUnknownChatKey_KeepsTheEarlierRefusal()
+    public async Task FindErrorsAsync_AWithdrawnUserSectionBesideAnUnknownChatKey_KeepsTheEarlierRefusal()
     {
         // Arrange
         var validator = Validator();
 
         // Act
-        var errors = validator.FindErrors(
+        var errors = await validator.FindErrorsAsync(
             Compose(new()
             {
                 ["Accounts:0:Name"] = "alex",
                 ["Chat:ModelName"] = "gpt-4o-mini",
-            }));
+            }),
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains(errors, error => error.Contains("Accounts is no longer read", StringComparison.Ordinal));
@@ -243,17 +249,18 @@ public sealed class CandidateSettingsValidatorTests
     /// as a value a validator refuses — so it comes back as an error rather than as an exception the write raises.
     /// </summary>
     [Fact]
-    public void FindErrors_AResilienceSectionNamingNoDependencyClass_IsAnErrorRatherThanAnException()
+    public async Task FindErrorsAsync_AResilienceSectionNamingNoDependencyClass_IsAnErrorRatherThanAnException()
     {
         // Arrange
         var validator = Validator();
 
         // Act
-        var errors = validator.FindErrors(
+        var errors = await validator.FindErrorsAsync(
             Compose(new()
             {
                 ["Resilience:EmailDelivry:MaxAttempts"] = "3",
-            }));
+            }),
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains(errors, error => error.Contains("EmailDelivry", StringComparison.Ordinal));

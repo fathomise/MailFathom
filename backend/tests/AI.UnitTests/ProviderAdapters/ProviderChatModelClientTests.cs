@@ -703,12 +703,12 @@ public sealed class ProviderChatModelClientTests
     }
 
     /// <summary>
-    /// The responses surface names no reason for an answer that simply finished, so this deployment reports the honest
-    /// reading rather than claiming the model completed. A truncation and a filtered generation still arrive named,
-    /// which is what keeps either from being repeated as though it were a transport fault.
+    /// The responses surface reports an outcome rather than a finish reason, and a status of <c>completed</c> is the
+    /// provider saying the model finished. A truncation and a filtered generation arrive named, which is what keeps
+    /// either from being repeated as though it were a transport fault.
     /// </summary>
     [Theory]
-    [InlineData(null, ChatGenerationStop.Unreported)]
+    [InlineData(null, ChatGenerationStop.Completed)]
     [InlineData("max_output_tokens", ChatGenerationStop.OutputLimitReached)]
     [InlineData("content_filter", ChatGenerationStop.ContentFiltered)]
     public async Task AnswerAsync_AResponsesApiOutcome_IsReadIntoTheStopThisPortPublishes(

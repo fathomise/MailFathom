@@ -4,7 +4,6 @@
 
 using System.Text.RegularExpressions;
 using MailFathom.AI.DecisionModels;
-using MailFathom.AI.Decisions;
 using MailFathom.AI.SpamClassification;
 using MailFathom.Application.Decisions;
 using MailFathom.Application.Spam.Model;

@@ -117,7 +117,7 @@ export function useSendingOptions({
 
     function sendLaterItems(openedAt: number): readonly ContextMenuItem[] {
         const ready = readyTimes(openedAt, zone);
-        const picked = sendAt !== null && sendAt.readyTime === null ? sendAt : null;
+        const picked = sendAt?.readyTime === null ? sendAt : null;
 
         return [
             ...readyTimeKeys.map((key, index) => ({

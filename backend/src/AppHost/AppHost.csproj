@@ -22,8 +22,9 @@
     <PackageReference Include="Aspire.Hosting.EntityFrameworkCore" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <PackageReference Include="Aspire.Hosting.Valkey" />
-    <!-- Named so the central pin decides the version rather than the floor Aspire's hosting packages declare. -->
+    <!-- Named so the central pins decide the versions rather than the floors Aspire's hosting packages declare. -->
     <PackageReference Include="MessagePack" />
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
   <ItemGroup>

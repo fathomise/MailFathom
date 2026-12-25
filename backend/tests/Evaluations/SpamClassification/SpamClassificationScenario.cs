@@ -4,7 +4,6 @@
 
 using System.Diagnostics.CodeAnalysis;
 using MailFathom.AI.DecisionModels;
-using MailFathom.AI.Decisions;
 using MailFathom.AI.SpamClassification;
 using MailFathom.Application.Decisions;
 using MailFathom.Application.EmailContent.Storage;

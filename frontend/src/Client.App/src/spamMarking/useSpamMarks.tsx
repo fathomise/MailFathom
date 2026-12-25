@@ -113,7 +113,7 @@ export function useSpamMarks({
     // Derived rather than cleared, for the reason the provider gives about its own: signing in as somebody else keeps
     // this mounted, and one person's verdicts must not be drawn over the next person's mail.
     const marked = kept.session === session ? kept.marked : new Map<string, MarkedSpam>();
-    const asking = asked !== null && asked.session === session ? asked : null;
+    const asking = asked?.session === session ? asked : null;
 
     function drawn(message: ActedMessage): MailSpamVerdict | null {
         return marked.get(message.storedEmailId)?.verdict ?? message.spam;
@@ -443,7 +443,7 @@ export function useSpamMarks({
         <SpamQuestions
             asking={asking?.question ?? null}
             onSpam={(subcategory) => {
-                if (asking !== null && asking.question.kind === 'spam') {
+                if (asking?.question.kind === 'spam') {
                     mark(asking.messages, { verdict: 'Spam', spamSubcategory: subcategory }, asking.question.moved);
                     asking.onMarked?.();
                 }

@@ -892,9 +892,11 @@ describe('MessageList', () => {
 
         fireEvent.scroll(scroller, { target: { scrollTop: 24 * estimatedRowHeight } });
 
-        // The page the scroll reaches is read before the reader turns back, since it is what puts the first page far
-        // enough behind them to be let go of; turning back before it answers lets go of nothing.
+        // The page the scroll reaches is read before the reader scrolls on, since it is what puts the first page far
+        // enough behind them to be let go of, and only a scroll lets go of one: a page answering after the scroll that
+        // reached it leaves the first page held until the next.
         await screen.findByRole('option', { name: /Message 24$/ });
+        fireEvent.scroll(scroller, { target: { scrollTop: 24 * estimatedRowHeight } });
         fireEvent.scroll(scroller, { target: { scrollTop: 0 } });
 
         expect(await screen.findAllByRole('option', { name: 'Reading this message again…' })).toHaveLength(5);

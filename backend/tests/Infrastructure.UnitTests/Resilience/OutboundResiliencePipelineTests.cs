@@ -438,7 +438,7 @@ public sealed class OutboundResiliencePipelineTests
     }
 
     [Fact]
-    public void AddOutboundResiliencePipelines_ContradictoryConfiguration_FailsStartup()
+    public async Task AddOutboundResiliencePipelines_ContradictoryConfiguration_FailsStartup()
     {
         // Arrange
         using var host = OutboundResilienceTestHost.WithConfiguredSettings(
@@ -446,31 +446,31 @@ public sealed class OutboundResiliencePipelineTests
             ("EmailDelivery:TotalTimeout", "00:01:00"));
 
         // Act, Assert
-        Assert.Throws<OptionsValidationException>(
-            () => host.Services.GetRequiredService<IStartupValidator>().Validate());
+        await Assert.ThrowsAsync<OptionsValidationException>(
+            () => host.Services.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
-    public void AddOutboundResiliencePipelines_AttemptCountBeyondItsRange_FailsStartup()
+    public async Task AddOutboundResiliencePipelines_AttemptCountBeyondItsRange_FailsStartup()
     {
         // Arrange
         using var host = OutboundResilienceTestHost.WithConfiguredSettings(("EmailDelivery:MaxAttempts", "99"));
 
         // Act, Assert
-        Assert.Throws<OptionsValidationException>(
-            () => host.Services.GetRequiredService<IStartupValidator>().Validate());
+        await Assert.ThrowsAsync<OptionsValidationException>(
+            () => host.Services.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(TestContext.Current.CancellationToken));
     }
 
     /// <summary>A misspelled key that bound silently would leave an operator convinced they had tuned a limit that never moved.</summary>
     [Fact]
-    public void AddOutboundResiliencePipelines_MisspelledSetting_FailsStartup()
+    public async Task AddOutboundResiliencePipelines_MisspelledSetting_FailsStartup()
     {
         // Arrange
         using var host = OutboundResilienceTestHost.WithConfiguredSettings(("EmailDelivery:MaxAttemps", "2"));
 
         // Act, Assert
-        Assert.Throws<InvalidOperationException>(
-            () => host.Services.GetRequiredService<IStartupValidator>().Validate());
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => host.Services.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(TestContext.Current.CancellationToken));
     }
 
     /// <summary>Strict binding inspects keys inside a section it was pointed at, so a misspelled section is invisible to it.</summary>
@@ -487,27 +487,27 @@ public sealed class OutboundResiliencePipelineTests
     [Theory]
     [InlineData("AttemptTimeout")]
     [InlineData("TotalTimeout")]
-    public void AddOutboundResiliencePipelines_TimeoutBelowTheStrategyMinimum_FailsStartup(string settingName)
+    public async Task AddOutboundResiliencePipelines_TimeoutBelowTheStrategyMinimum_FailsStartup(string settingName)
     {
         // Arrange
         using var host = OutboundResilienceTestHost.WithConfiguredSettings(
             ($"MailboxDataRetrieval:{settingName}", "00:00:00.001"));
 
         // Act, Assert
-        Assert.Throws<OptionsValidationException>(
-            () => host.Services.GetRequiredService<IStartupValidator>().Validate());
+        await Assert.ThrowsAsync<OptionsValidationException>(
+            () => host.Services.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
-    public void AddOutboundResiliencePipelines_CircuitWindowBelowTheStrategyMinimum_FailsStartup()
+    public async Task AddOutboundResiliencePipelines_CircuitWindowBelowTheStrategyMinimum_FailsStartup()
     {
         // Arrange
         using var host = OutboundResilienceTestHost.WithConfiguredSettings(
             ("MailboxDataRetrieval:CircuitBreakerBreakDuration", "00:00:00.500"));
 
         // Act, Assert
-        Assert.Throws<OptionsValidationException>(
-            () => host.Services.GetRequiredService<IStartupValidator>().Validate());
+        await Assert.ThrowsAsync<OptionsValidationException>(
+            () => host.Services.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(TestContext.Current.CancellationToken));
     }
 
     /// <summary>

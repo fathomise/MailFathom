@@ -117,10 +117,10 @@ export function useTasks(session: ClientSession | null, transport: MailFathomTra
 
             // A half that has reached its end is not asked again; the first read asks both from the leading end.
             const [committed, proposed] = await Promise.all([
-                standing !== null && standing.committed === null
+                standing?.committed === null
                     ? null
                     : readOwnTasks(session, transport, { cursor: standing?.committed ?? null }),
-                standing !== null && standing.proposed === null
+                standing?.proposed === null
                     ? null
                     : readProposedTasks(session, transport, { cursor: standing?.proposed ?? null }),
             ]);

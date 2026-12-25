@@ -20,8 +20,9 @@
     </PackageReference>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" />
-    <!-- Named so the central pin decides the version rather than the floor the backplane declares. -->
+    <!-- Named so the central pins decide the versions rather than the floors the packages that bring these in declare. -->
     <PackageReference Include="MessagePack" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
     <PackageReference Include="Microsoft.OpenApi" />
     <PackageReference Include="Microsoft.Extensions.ServiceDiscovery" />

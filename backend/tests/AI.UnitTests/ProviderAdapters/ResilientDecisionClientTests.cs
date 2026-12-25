@@ -5,7 +5,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using MailFathom.AI.DecisionModels;
-using MailFathom.AI.Decisions;
 using MailFathom.AI.ProviderAdapters;
 using MailFathom.AI.UnitTests.TestDoubles;
 using MailFathom.Application.AiProviders;

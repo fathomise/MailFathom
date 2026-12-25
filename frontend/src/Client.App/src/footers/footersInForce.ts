@@ -64,7 +64,7 @@ export function useFootersInForce(session: ClientSession | null, transport: Mail
         };
     }, [session, transport]);
 
-    return held !== null && held.session === session ? held.footers : noFooters;
+    return held?.session === session ? held.footers : noFooters;
 }
 
 /** The footer an account sends with, as the surface above handed it down, or `null` for none. */

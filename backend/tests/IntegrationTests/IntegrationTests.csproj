@@ -31,6 +31,7 @@
   <ItemGroup>
     <!-- The same builder the unit suites link, because the certificates a real handshake needs are issued by it rather
          than committed: nothing here provisions material a second way. -->
+    <Compile Include="..\..\src\AI\Decisions\DecisionTypeAliases.cs" Link="DecisionTypeAliases.cs" />
     <Compile Include="..\shared\TestCertificates.cs" Link="TestCertificates.cs" />
     <Compile Include="..\shared\ClientSignalPublishers.cs" Link="ClientSignalPublishers.cs" />
     <Compile Include="..\shared\SyntheticUser.cs" Link="SyntheticUser.cs" />
