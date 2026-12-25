@@ -137,8 +137,7 @@ function statementOf(draft: ContactDraft): ContactStatement | null {
 
 function sameStatement(one: ContactStatement, other: ContactStatement | null): boolean {
     return (
-        other !== null &&
-        one.displayName === other.displayName &&
+        one.displayName === other?.displayName &&
         one.preferredAddress === other.preferredAddress &&
         one.addresses.length === other.addresses.length &&
         one.addresses.every((address, at) => address === other.addresses[at]) &&

@@ -4,7 +4,6 @@
 
 using MailFathom.AI.Decisions;
 using MailFathom.AI.UnitTests.TestDoubles;
-using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -13,7 +12,7 @@ namespace MailFathom.AI.UnitTests.Decisions;
 /// <summary>Covers how a decision pipeline is composed: in the order it was written, reachable through its layers, and owned by its outermost one.</summary>
 public sealed class DecisionClientBuilderTests
 {
-    private static readonly ChatMessage[] Input = [new(ChatRole.User, "Your parcel is waiting, pay the fee here.")];
+    private static readonly Microsoft.Extensions.AI.ChatMessage[] Input = [new(Microsoft.Extensions.AI.ChatRole.User, "Your parcel is waiting, pay the fee here.")];
 
     private static readonly DecisionQuestion[] Questions = [DecisionQuestion.YesNo("spam", "Is this spam?")];
 
@@ -91,7 +90,7 @@ public sealed class DecisionClientBuilderTests
         : DelegatingDecisionClient(innerClient)
     {
         public override Task<DecisionResponse> DecideAsync(
-            IEnumerable<ChatMessage> input,
+            IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
             IReadOnlyList<DecisionQuestion> questions,
             DecisionOptions? options = null,
             CancellationToken cancellationToken = default)

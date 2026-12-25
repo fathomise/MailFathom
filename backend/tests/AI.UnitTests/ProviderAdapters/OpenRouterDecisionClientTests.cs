@@ -10,7 +10,6 @@ using MailFathom.AI.Decisions;
 using MailFathom.AI.ProviderAdapters;
 using MailFathom.AI.Providers;
 using MailFathom.TestSupport;
-using Microsoft.Extensions.AI;
 using NSubstitute;
 using Xunit;
 
@@ -22,7 +21,7 @@ public sealed class OpenRouterDecisionClientTests
     private const string Alias = "decider";
     private const string Model = "vendor/decider-2026-10-01";
 
-    private static readonly ChatMessage[] Input = [new(ChatRole.User, "Your parcel is waiting, pay the fee here.")];
+    private static readonly Microsoft.Extensions.AI.ChatMessage[] Input = [new(Microsoft.Extensions.AI.ChatRole.User, "Your parcel is waiting, pay the fee here.")];
 
     private static readonly DecisionQuestion[] Questions =
     [
@@ -309,7 +308,7 @@ public sealed class OpenRouterDecisionClientTests
         // Arrange
         using var handler = FakeHttpMessageHandler.AlwaysResponding(() => Json(HttpStatusCode.OK, WellFormedAnswer));
         using var client = ClientOver(handler);
-        ChatMessage[] withImage = [new(ChatRole.User, [new TextContent("see attached"), new DataContent(new byte[] { 1, 2, 3 }, "image/png")])];
+        Microsoft.Extensions.AI.ChatMessage[] withImage = [new(Microsoft.Extensions.AI.ChatRole.User, [new Microsoft.Extensions.AI.TextContent("see attached"), new Microsoft.Extensions.AI.DataContent(new byte[] { 1, 2, 3 }, "image/png")])];
 
         // Act
         await Assert.ThrowsAsync<ArgumentException>(
@@ -325,9 +324,9 @@ public sealed class OpenRouterDecisionClientTests
         // Arrange
         using var handler = FakeHttpMessageHandler.AlwaysResponding(() => Json(HttpStatusCode.OK, WellFormedAnswer));
         using var client = ClientOver(handler);
-        ChatMessage[] evidence =
+        Microsoft.Extensions.AI.ChatMessage[] evidence =
         [
-            new(ChatRole.User, [new DataContent(Encoding.UTF8.GetBytes("""{ "subject": "Parcel", "sender": "a@example.com" }"""), "application/json"), new TextContent("Pay the fee.")]),
+            new(Microsoft.Extensions.AI.ChatRole.User, [new Microsoft.Extensions.AI.DataContent(Encoding.UTF8.GetBytes("""{ "subject": "Parcel", "sender": "a@example.com" }"""), "application/json"), new Microsoft.Extensions.AI.TextContent("Pay the fee.")]),
         ];
 
         // Act

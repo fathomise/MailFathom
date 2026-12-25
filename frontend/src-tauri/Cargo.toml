@@ -34,17 +34,17 @@ name = "mailfathom_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "=2.7.2", features = [] }
+tauri-build = { version = "=2.8.1", features = [] }
 
 [dependencies]
 keyring = "=4.2.0"
-tauri = { version = "=2.12.3", features = [] }
+tauri = { version = "=2.13.1", features = [] }
 
 # The one operation the application asks of this shell, per ADR 0024: a link in a message is followed in the system
 # browser rather than in the WebView, because a WebView that navigates to a sender's page has replaced the application
 # with it. Nothing in the bundle branches on the head — it asks for a link to be opened, and this is what answers on
 # the desktop. What the webview may ask for is narrowed in `capabilities/` rather than by the plugin's own default set.
-tauri-plugin-opener = { version = "=2.7.1", features = [] }
+tauri-plugin-opener = { version = "=2.7.3", features = [] }
 
 # The second operation the application asks of this shell: raising a system notification while nobody is looking at the
 # window, and hearing that somebody clicked one. What it carries is a count and a kind and never a line of mail, because
@@ -64,4 +64,4 @@ tauri-plugin-opener = { version = "=2.7.1", features = [] }
 # meets an operation reporting itself unoffered, as the web head does. iOS is named beside it because no head is built
 # for it at all.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
-tauri-plugin-notification = { version = "=2.6.0", features = [] }
+tauri-plugin-notification = { version = "=2.8.1", features = [] }

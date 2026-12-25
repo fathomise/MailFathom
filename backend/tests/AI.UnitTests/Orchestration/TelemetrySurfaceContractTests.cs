@@ -3,11 +3,9 @@
 // Project repository: https://github.com/fathomise/MailFathom
 
 using MailFathom.AI.DecisionModels;
-using MailFathom.AI.Decisions;
 using MailFathom.AI.Orchestration;
 using MailFathom.AI.UnitTests.TestDoubles;
 using MailFathom.TestSupport;
-using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
 
@@ -30,11 +28,11 @@ public sealed class TelemetrySurfaceContractTests
     private static readonly DecisionModelPlan Plan =
         new(TelemetryRedactionContract.ConfiguredAliasSentinel, Address: null, "vendor/decider-2026-10-01", TimeSpan.FromSeconds(30), 32_000);
 
-    private static readonly ChatMessage[] Input = [new(ChatRole.User, TelemetryRedactionContract.MailDerivedSentinel)];
+    private static readonly Microsoft.Extensions.AI.ChatMessage[] Input = [new(Microsoft.Extensions.AI.ChatRole.User, TelemetryRedactionContract.MailDerivedSentinel)];
 
-    private static readonly DecisionQuestion[] Questions =
+    private static readonly AI.Decisions.DecisionQuestion[] Questions =
     [
-        DecisionQuestion.Choice(
+        AI.Decisions.DecisionQuestion.Choice(
             "kind",
             TelemetryRedactionContract.MailDerivedSentinel,
             [new(TelemetryRedactionContract.MailDerivedSentinel, TelemetryRedactionContract.MailDerivedSentinel), new("ordinary", string.Empty)]),
@@ -113,7 +111,7 @@ public sealed class TelemetrySurfaceContractTests
         var cancellationToken = TestContext.Current.CancellationToken;
         var unreadable = new DecisionFailedException(Plan.Alias, DecisionFailure.AnswerUnreadable)
         {
-            Usage = new UsageDetails { InputTokenCount = 9, OutputTokenCount = 0 },
+            Usage = new Microsoft.Extensions.AI.UsageDetails { InputTokenCount = 9, OutputTokenCount = 0 },
         };
 
         using (var answered = ScriptedDecisionClient.AnsweringFirstOption(inputTokens: 412, outputTokens: 3))
@@ -138,7 +136,7 @@ public sealed class TelemetrySurfaceContractTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => DecideAsync(published, stalling, caller.Token));
     }
 
-    private static async Task DecideAsync(PublishedDecisionTelemetry published, IDecisionClient inner, CancellationToken cancellationToken)
+    private static async Task DecideAsync(PublishedDecisionTelemetry published, AI.Decisions.IDecisionClient inner, CancellationToken cancellationToken)
     {
         using var client = new ObservedDecisionClient(inner, published.Telemetry, Plan, new FakeTimeProvider());
 

@@ -2,8 +2,6 @@
 // Licensed under the GNU Affero General Public License, Version 3. See LICENSE in the project root for license information.
 // Project repository: https://github.com/fathomise/MailFathom
 
-using MailFathom.AI.Decisions;
-using Microsoft.Extensions.AI;
 
 namespace MailFathom.AI.UnitTests.TestDoubles;
 
@@ -12,12 +10,12 @@ namespace MailFathom.AI.UnitTests.TestDoubles;
 /// Answers are produced per call rather than queued, because a middleware test asks the same thing several times and a
 /// script that ran out would fail the test for a reason unrelated to the middleware.
 /// </remarks>
-internal sealed class ScriptedDecisionClient : IDecisionClient
+internal sealed class ScriptedDecisionClient : AI.Decisions.IDecisionClient
 {
-    private readonly Func<IReadOnlyList<DecisionQuestion>, CancellationToken, Task<DecisionResponse>> answer;
+    private readonly Func<IReadOnlyList<AI.Decisions.DecisionQuestion>, CancellationToken, Task<AI.Decisions.DecisionResponse>> answer;
     private readonly List<DecisionCall> calls = [];
 
-    private ScriptedDecisionClient(Func<IReadOnlyList<DecisionQuestion>, CancellationToken, Task<DecisionResponse>> answer) =>
+    private ScriptedDecisionClient(Func<IReadOnlyList<AI.Decisions.DecisionQuestion>, CancellationToken, Task<AI.Decisions.DecisionResponse>> answer) =>
         this.answer = answer;
 
     /// <summary>Gets what each call was asked, in order.</summary>
@@ -35,18 +33,18 @@ internal sealed class ScriptedDecisionClient : IDecisionClient
         long outputTokens = 0,
         string modelId = "vendor/decider-2026-10-01") =>
         new((questions, _) => Task.FromResult(
-            new DecisionResponse([.. questions.Select(FirstOptionOf)])
+            new AI.Decisions.DecisionResponse([.. questions.Select(FirstOptionOf)])
             {
                 ModelId = modelId,
                 Usage = inputTokens is { } input
-                    ? new UsageDetails { InputTokenCount = input, OutputTokenCount = outputTokens }
+                    ? new Microsoft.Extensions.AI.UsageDetails { InputTokenCount = input, OutputTokenCount = outputTokens }
                     : null,
             }));
 
     /// <summary>Builds a client that answers every call the way the given script decides.</summary>
     /// <param name="answer">Answers one call from the questions it asked.</param>
     public static ScriptedDecisionClient Answering(
-        Func<IReadOnlyList<DecisionQuestion>, CancellationToken, Task<DecisionResponse>> answer) => new(answer);
+        Func<IReadOnlyList<AI.Decisions.DecisionQuestion>, CancellationToken, Task<AI.Decisions.DecisionResponse>> answer) => new(answer);
 
     /// <summary>Builds a client that fails every call the way the given exception says.</summary>
     /// <param name="failure">What every call raises.</param>
@@ -61,10 +59,10 @@ internal sealed class ScriptedDecisionClient : IDecisionClient
     });
 
     /// <inheritdoc />
-    public Task<DecisionResponse> DecideAsync(
-        IEnumerable<ChatMessage> input,
-        IReadOnlyList<DecisionQuestion> questions,
-        DecisionOptions? options = null,
+    public Task<AI.Decisions.DecisionResponse> DecideAsync(
+        IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
+        IReadOnlyList<AI.Decisions.DecisionQuestion> questions,
+        AI.Decisions.DecisionOptions? options = null,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -81,7 +79,7 @@ internal sealed class ScriptedDecisionClient : IDecisionClient
     /// <inheritdoc />
     public void Dispose() => this.IsDisposed = true;
 
-    private static DecisionAnswer FirstOptionOf(DecisionQuestion question) => new(
+    private static AI.Decisions.DecisionAnswer FirstOptionOf(AI.Decisions.DecisionQuestion question) => new(
         question.Id,
         question.Options[0].Value,
         question.Options.ToDictionary(option => option.Value, option => option == question.Options[0] ? 1d : 0d));
@@ -91,7 +89,7 @@ internal sealed class ScriptedDecisionClient : IDecisionClient
     /// <param name="Questions">The questions it asked.</param>
     /// <param name="Options">The options it carried.</param>
     internal sealed record DecisionCall(
-        IReadOnlyList<ChatMessage> Input,
-        IReadOnlyList<DecisionQuestion> Questions,
-        DecisionOptions? Options);
+        IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> Input,
+        IReadOnlyList<AI.Decisions.DecisionQuestion> Questions,
+        AI.Decisions.DecisionOptions? Options);
 }

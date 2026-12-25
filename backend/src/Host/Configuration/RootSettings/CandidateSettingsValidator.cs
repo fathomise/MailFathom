@@ -41,9 +41,10 @@ internal sealed class CandidateSettingsValidator(IEnumerable<ISensitiveContentCa
 {
     /// <summary>Finds what an operator must change before a candidate configuration could be the deployment's.</summary>
     /// <param name="candidate">The composed configuration the candidate document would produce.</param>
+    /// <param name="cancellationToken">Stops the validation.</param>
     /// <returns>One sentence per refused setting, empty when the candidate binds and validates.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="candidate" /> is <see langword="null" />.</exception>
-    public IReadOnlyList<string> FindErrors(IConfiguration candidate)
+    public async Task<IReadOnlyList<string>> FindErrorsAsync(IConfiguration candidate, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(candidate);
 
@@ -52,7 +53,7 @@ internal sealed class CandidateSettingsValidator(IEnumerable<ISensitiveContentCa
         return
         [
             .. FindComposedErrorsIn(candidate),
-            .. this.FindBoundErrorsIn(candidate),
+            .. await this.FindBoundErrorsInAsync(candidate, cancellationToken),
         ];
     }
 
@@ -75,7 +76,7 @@ internal sealed class CandidateSettingsValidator(IEnumerable<ISensitiveContentCa
     /// class, and a value a registration converts as it reads it. Left to escape, that would leave the write raising
     /// the refusal instead of returning it, which is the one outcome this port exists to replace.
     /// </remarks>
-    private IReadOnlyList<string> FindBoundErrorsIn(IConfiguration candidate)
+    private async Task<IReadOnlyList<string>> FindBoundErrorsInAsync(IConfiguration candidate, CancellationToken cancellationToken)
     {
         var services = new ServiceCollection();
 
@@ -93,16 +94,18 @@ internal sealed class CandidateSettingsValidator(IEnumerable<ISensitiveContentCa
             return [refusal.Message];
         }
 
-        using var provider = services.BuildServiceProvider();
+        await using var provider = services.BuildServiceProvider();
 
-        return FindValidatorErrorsIn(provider);
+        return await FindValidatorErrorsInAsync(provider, cancellationToken);
     }
 
-    private static IReadOnlyList<string> FindValidatorErrorsIn(IServiceProvider candidateServices)
+    private static async Task<IReadOnlyList<string>> FindValidatorErrorsInAsync(
+        IServiceProvider candidateServices,
+        CancellationToken cancellationToken)
     {
         try
         {
-            candidateServices.GetRequiredService<IStartupValidator>().Validate();
+            await candidateServices.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(cancellationToken);
 
             return [];
         }

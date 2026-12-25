@@ -127,7 +127,7 @@ export function useContactPhoto(person: PhotoOfPerson | null): string | null {
 
     // Read against the photo the person names now, so a photo replaced or removed is never drawn from the answer an
     // earlier one was given.
-    return drawn !== null && drawn.photo === photo ? drawn.picture : null;
+    return drawn?.photo === photo ? drawn.picture : null;
 }
 
 /**
@@ -165,5 +165,5 @@ export function usePhotosOfAddresses(addresses: readonly (string | null)[]): Rea
         };
     }, [reader, asked]);
 
-    return resolved !== null && resolved.asked === asked ? resolved.photos : resolvedNobody;
+    return resolved?.asked === asked ? resolved.photos : resolvedNobody;
 }

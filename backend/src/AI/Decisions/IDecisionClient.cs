@@ -15,9 +15,9 @@ namespace MailFathom.AI.Decisions;
 /// the composition from its outside.
 /// </para>
 /// <para>
-/// The types under this namespace name no provider and carry no MailFathom domain type, so they can be swapped for an
-/// official abstraction once Microsoft.Extensions.AI or the OpenAI .NET library publishes one, and only the adapter
-/// beneath them would move.
+/// The types under this namespace name no provider and carry no MailFathom domain type, so they can be swapped for the
+/// decision abstraction Microsoft.Extensions.AI publishes, which is still marked experimental and reaches a provider
+/// through OpenAI's own contract alone. Only the adapter beneath them would move.
 /// </para>
 /// </remarks>
 internal interface IDecisionClient : IDisposable

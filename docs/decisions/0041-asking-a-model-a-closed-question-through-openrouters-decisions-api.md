@@ -43,7 +43,9 @@ Re-checked on 2026-10-25 against the pins in `backend/Directory.Packages.props` 
 | `Microsoft.Agents.AI` | 1.24.0 | 1.26.0 | None |
 | `Microsoft.Agents.AI.OpenAI` | not pinned | 1.26.0 | None |
 
-OpenAI's Python and JavaScript libraries ship a `decisions` client, and the .NET one does not. Nothing in this stack can make the call.
+OpenAI's Python and JavaScript libraries ship a `decisions` client, and on that date the .NET one did not. Nothing in this stack could make the call.
+
+**Re-checked on 2026-12-25, when the pins moved.** The .NET libraries have caught up with OpenAI's contract: `OpenAI` 2.15.0 ships `OpenAI.Decisions.DecisionsClient`, `Microsoft.Extensions.AI.Abstractions` 11.1.0 declares a decision abstraction of its own, marked experimental, and `Microsoft.Extensions.AI.OpenAI` 11.1.0 adapts the one to the other. `Microsoft.Agents.AI` 1.29.0 ships none. OpenRouter has since added a `/decisions` path beside the alpha one this repository calls, which accepts a `predicate` question and documents no `refusal` answer. Whether it serves OpenAI's contract is what #2675 has to establish, and until it does the exit below is not met and MailFathom's own client stays. The library's types carry the same names as MailFathom's, so until then a file that needs both `MailFathom.AI.Decisions` and `Microsoft.Extensions.AI` qualifies the types of each.
 
 ## Decision Drivers
 

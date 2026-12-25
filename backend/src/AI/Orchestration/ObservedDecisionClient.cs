@@ -5,7 +5,6 @@
 using System.Diagnostics;
 using MailFathom.AI.DecisionModels;
 using MailFathom.AI.Decisions;
-using Microsoft.Extensions.AI;
 
 namespace MailFathom.AI.Orchestration;
 
@@ -54,7 +53,7 @@ internal sealed class ObservedDecisionClient : DelegatingDecisionClient
 
     /// <inheritdoc />
     public override async Task<DecisionResponse> DecideAsync(
-        IEnumerable<ChatMessage> input,
+        IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
         IReadOnlyList<DecisionQuestion> questions,
         DecisionOptions? options = null,
         CancellationToken cancellationToken = default)
@@ -130,7 +129,7 @@ internal sealed class ObservedDecisionClient : DelegatingDecisionClient
         }
     }
 
-    private void CountTokens(string model, UsageDetails? usage)
+    private void CountTokens(string model, Microsoft.Extensions.AI.UsageDetails? usage)
     {
         if (usage is null)
         {

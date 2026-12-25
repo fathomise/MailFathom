@@ -4,7 +4,6 @@
 
 using System.Diagnostics.CodeAnalysis;
 using MailFathom.AI.DecisionModels;
-using MailFathom.AI.Decisions;
 using MailFathom.AI.SpamClassification;
 using MailFathom.Application.Decisions;
 using MailFathom.Application.EmailContent.Storage;
@@ -26,7 +25,6 @@ using MailFathom.Evaluations.Costing;
 using MailFathom.Evaluations.Reporting;
 using MailFathom.Infrastructure.Mail.Mime;
 using MailFathom.TestSupport;
-using Microsoft.Extensions.AI;
 using Microsoft.Extensions.AI.Evaluation;
 using Microsoft.Extensions.AI.Evaluation.Reporting;
 using Microsoft.Extensions.DependencyInjection;
@@ -104,7 +102,7 @@ internal static class SpamClassificationScenario
     /// <returns>The metrics the measurement produced.</returns>
     public static Task<EvaluationResult> RunAsync(
         ReportingConfiguration reporting,
-        IDecisionClient model,
+        AI.Decisions.IDecisionClient model,
         DecisionModelPlan plan,
         int repetition,
         SpendMeter modelSpend,
@@ -122,7 +120,7 @@ internal static class SpamClassificationScenario
     /// <returns>The metrics the measurement produced.</returns>
     public static Task<EvaluationResult> RunCaseAsync(
         ReportingConfiguration reporting,
-        IDecisionClient model,
+        AI.Decisions.IDecisionClient model,
         DecisionModelPlan plan,
         SpamClassificationCase scenario,
         int repetition,
@@ -142,7 +140,7 @@ internal static class SpamClassificationScenario
         Justification = "Disposing the caching wrapper would dispose the caller's model client, which this scenario does not own.")]
     private static async Task<EvaluationResult> MeasureAsync(
         ReportingConfiguration reporting,
-        IDecisionClient model,
+        AI.Decisions.IDecisionClient model,
         DecisionModelPlan plan,
         string scenarioName,
         IReadOnlyList<SpamClassificationCase> cases,
@@ -185,8 +183,8 @@ internal static class SpamClassificationScenario
         var measurement = new SpamClassificationMeasurement(outcomes);
 
         var verdict = await scenarioRun.EvaluateAsync(
-            [new ChatMessage(ChatRole.User, Describe(cases))],
-            new ChatResponse(new ChatMessage(ChatRole.Assistant, measurement.Summary)) { ModelId = plan.Alias },
+            [new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.User, Describe(cases))],
+            new Microsoft.Extensions.AI.ChatResponse(new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.Assistant, measurement.Summary)) { ModelId = plan.Alias },
             [measurement],
             cancellationToken);
 

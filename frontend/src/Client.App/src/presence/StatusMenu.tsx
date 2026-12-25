@@ -369,9 +369,7 @@ export function StatusMenu({
                         >
                             {statedWorkModes.map((offered) => {
                                 const current =
-                                    workMode !== null &&
-                                    workMode.mode === offered.mode &&
-                                    (workMode.endsAt !== null) === offered.today;
+                                    workMode?.mode === offered.mode && (workMode.endsAt !== null) === offered.today;
 
                                 return (
                                     <button

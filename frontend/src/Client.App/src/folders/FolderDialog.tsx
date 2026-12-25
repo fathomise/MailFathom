@@ -114,7 +114,7 @@ export function FolderDialog({
     // A folder asked for by role is neither named nor placed here, both being the service's. A folder that already
     // plays one is still placed — its role fixes what it is called and nothing about where it sits.
     const askedForByRole = draft !== null && !editing && draft.role !== null;
-    const naming = draft !== null && draft.role === null;
+    const naming = draft?.role === null;
     const placing = draft !== null && !askedForByRole;
 
     return (

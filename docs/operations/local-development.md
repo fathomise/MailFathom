@@ -1451,9 +1451,9 @@ export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 ```
 
 **The JDK is the one worth naming a version for.** Gradle refuses a JDK newer than the release it was built against, so
-the newest one a machine happens to have is the wrong default — the wrapper this project generated runs Gradle 9.6.1,
-which will not start on anything older than JDK 17, and JDK 21 is the safe answer for it. A JDK too new fails inside Gradle's own startup rather than in anything named
-after Android, which is the confusing half.
+the newest one a machine happens to have is the wrong default — the wrapper this project generated runs Gradle 9.9.2,
+which will not start on anything older than JDK 17, and JDK 21 is the safe answer for it. A JDK too new fails inside
+Gradle's own startup rather than in anything named after Android, which is the confusing half.
 
 **The APK the build produces is a debug build signed with the debug certificate**, which is the decision rather than a
 consequence of running the command without a release flag: no release signing key, keystore, or store credential exists
@@ -2444,7 +2444,7 @@ Every action a workflow runs is referenced by its major tag — `actions/checkou
 executes whatever the newest release under that major is, so an upstream fix reaches this repository
 without a commit on either side, and what a version bump costs here is a major.
 
-Three references are exact versions instead, each for a reason of its own. `crate-ci/typos@v1.48.0` is
+Three references are exact versions instead, each for a reason of its own. `crate-ci/typos@v1.53.0` is
 pinned because the action's entrypoint hard-codes the `typos` binary it downloads, which makes the
 reference decide the dictionary a pull request is judged against; a moving tag there turns a green
 pull request red with no commit anywhere. `aquasecurity/trivy-action@v0.36.0` is pinned because the

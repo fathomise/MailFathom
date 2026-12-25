@@ -439,7 +439,7 @@ export function WrittenMessage({
     function written(): void {
         // A rewrite in hand marks its passages in the words, the struck beside the new; nothing is read out of them
         // until it is kept or undone, or what is saved would carry both.
-        if (words.current !== null && words.current.querySelector('[data-rewrite]') === null) {
+        if (words.current?.querySelector('[data-rewrite]') === null) {
             showTheLinksHosts();
             onWritten(writtenIn(words.current, addresses.pictureAt, drawingOfRegion(words.current)));
         }
@@ -498,7 +498,7 @@ export function WrittenMessage({
         const address = plainOnly ? null : pastedAddress(plain);
         const copiedHere = copied.current;
         const intoACell = cellAtTheCaret(words.current) !== null;
-        const ownCopy = copiedHere !== null && data.getData(writtenFlavour) === copiedHere.token;
+        const ownCopy = data.getData(writtenFlavour) === copiedHere?.token;
         const markup =
             plainOnly || intoACell || ownCopy || !data.types.includes('text/html') ? '' : data.getData('text/html');
         const read = markup === '' ? nothingRead : readClipboardHtml(markup, addresses.pictureAt);

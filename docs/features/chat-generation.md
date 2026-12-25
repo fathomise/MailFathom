@@ -267,10 +267,10 @@ remove the capability rather than work around the refusal. A deployment that wan
 Choosing it against a server that does not serve that path is a *request refused*: the endpoint rejected the request
 itself, so it is not repeated and the provider is reported misconfigured until the declaration is corrected.
 
-**One consequence is worth knowing.** The responses API reports an outcome rather than a finish reason, so an answer
-that simply finished names nothing and arrives as `Unreported` in the table below rather than as `Completed`. A
-truncation and a content filter still arrive named, which is what keeps either from being repeated as though it were a
-transport fault. Nothing else about the two paths is visible above this boundary.
+**The two paths look the same above this boundary.** The responses API reports an outcome rather than a finish reason,
+and an answer whose status is `completed` arrives as `Completed` in the table below, exactly as it does over chat
+completions. A truncation and a content filter arrive named on both, which is what keeps either from being repeated as
+though it were a transport fault.
 
 ## The responses API is used statelessly, and that is not an option
 

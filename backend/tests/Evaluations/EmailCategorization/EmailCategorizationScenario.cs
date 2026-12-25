@@ -5,7 +5,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using MailFathom.AI.DecisionModels;
-using MailFathom.AI.Decisions;
 using MailFathom.AI.EmailCategorization;
 using MailFathom.Application.Categories;
 using MailFathom.Application.Emails.Extraction;
@@ -17,7 +16,6 @@ using MailFathom.Evaluations.Costing;
 using MailFathom.Evaluations.Reporting;
 using MailFathom.Infrastructure.Mail.Mime;
 using MailFathom.TestSupport;
-using Microsoft.Extensions.AI;
 using Microsoft.Extensions.AI.Evaluation;
 using Microsoft.Extensions.AI.Evaluation.Reporting;
 using Microsoft.Extensions.DependencyInjection;
@@ -48,7 +46,7 @@ internal static class EmailCategorizationScenario
         Justification = "Disposing the caching wrapper would dispose the caller's model client, which this scenario does not own.")]
     public static async Task<EvaluationResult> RunAsync(
         ReportingConfiguration reporting,
-        IDecisionClient model,
+        AI.Decisions.IDecisionClient model,
         DecisionModelPlan plan,
         int repetition,
         SpendMeter modelSpend,
@@ -94,8 +92,8 @@ internal static class EmailCategorizationScenario
         var measurement = new EmailCategorizationMeasurement(outcomes, inputCounts);
 
         var verdict = await scenarioRun.EvaluateAsync(
-            [new ChatMessage(ChatRole.User, string.Join('\n', EmailCategorizationCase.All.Select(static scenario => $"{scenario.Name} ({scenario.Language}): {scenario.Subject}")))],
-            new ChatResponse(new ChatMessage(ChatRole.Assistant, measurement.Summary)) { ModelId = plan.Alias },
+            [new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.User, string.Join('\n', EmailCategorizationCase.All.Select(static scenario => $"{scenario.Name} ({scenario.Language}): {scenario.Subject}")))],
+            new Microsoft.Extensions.AI.ChatResponse(new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.Assistant, measurement.Summary)) { ModelId = plan.Alias },
             [measurement],
             cancellationToken);
 
@@ -123,7 +121,7 @@ internal static class EmailCategorizationScenario
 
     /// <summary>Asks about one fixed message under each number of own categories, so what a request is counted at can be read against the limit one account may hold.</summary>
     private static async Task<IReadOnlyList<(int OwnCategories, long? InputTokens)>> CountInputAsync(
-        IDecisionClient model,
+        AI.Decisions.IDecisionClient model,
         SpamModelEvidenceReader evidenceReader,
         SensitiveContentEgressGuard egressGuard,
         DecisionModelPlan plan,
@@ -137,7 +135,7 @@ internal static class EmailCategorizationScenario
 
         foreach (var ownCategories in EmailCategorizationEvaluator.CountedOwnCategories)
         {
-            DecisionQuestion[] questions =
+            AI.Decisions.DecisionQuestion[] questions =
             [
                 EmailCategoryQuestions.Default,
                 .. Enumerable.Range(0, ownCategories).Select(static index => EmailCategoryQuestions.For(new OwnMailCategory(
@@ -147,7 +145,7 @@ internal static class EmailCategorizationScenario
             var input = await EmailCategoryTurn.ComposeAsync(
                 new EmailCategoryEvidence(evidence, ConversationOpening: null),
                 egressGuard,
-                Math.Max(0, plan.MaximumRequestCharacters - DecisionQuestionSet.ReservedCharactersOf(questions)),
+                Math.Max(0, plan.MaximumRequestCharacters - AI.Decisions.DecisionQuestionSet.ReservedCharactersOf(questions)),
                 cancellationToken);
 
             counts.Add((ownCategories, await CountedInputTokensAsync(model, input, questions, cancellationToken)));
@@ -158,14 +156,14 @@ internal static class EmailCategorizationScenario
 
     /// <summary>Asks once and reads what the provider counted, with a provider that failed reading as no count, which the answered check already fails.</summary>
     private static async Task<long?> CountedInputTokensAsync(
-        IDecisionClient model,
+        AI.Decisions.IDecisionClient model,
         string input,
-        IReadOnlyList<DecisionQuestion> questions,
+        IReadOnlyList<AI.Decisions.DecisionQuestion> questions,
         CancellationToken cancellationToken)
     {
         try
         {
-            var response = await model.DecideAsync([new ChatMessage(ChatRole.User, input)], questions, options: null, cancellationToken);
+            var response = await model.DecideAsync([new Microsoft.Extensions.AI.ChatMessage(Microsoft.Extensions.AI.ChatRole.User, input)], questions, options: null, cancellationToken);
 
             return response.Usage?.InputTokenCount;
         }

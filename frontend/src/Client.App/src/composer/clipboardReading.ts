@@ -341,7 +341,7 @@ function betweenRuns(text: Node): boolean {
 function runsOn(sibling: ChildNode | null, onward: 'previousSibling' | 'nextSibling'): boolean {
     let node = sibling;
 
-    while (node !== null && node.nodeType === Node.COMMENT_NODE) {
+    while (node?.nodeType === Node.COMMENT_NODE) {
         node = node[onward];
     }
 

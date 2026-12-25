@@ -453,7 +453,7 @@ function taskOf(response: ClientResponse | null): ClientResult<PersonalTask> {
 // The two whose route does name one task, which is what lets a `404` be read as that task being gone: one erased
 // while somebody had the list open is let go of, where a deployment that is down is retried.
 function namedTaskOf(response: ClientResponse | null): ClientResult<PersonalTask> {
-    return response !== null && response.status === 404 ? failed('missing', response.status) : taskOf(response);
+    return response?.status === 404 ? failed('missing', response.status) : taskOf(response);
 }
 
 function parsePage(value: unknown, asked: number): PersonalTaskPage | null {
