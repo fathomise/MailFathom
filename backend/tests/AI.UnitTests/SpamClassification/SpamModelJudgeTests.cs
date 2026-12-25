@@ -172,7 +172,7 @@ public sealed class SpamModelJudgeTests
     public async Task JudgeAsync_AnAnswerWithoutTheKind_IsAnswerUnreadable()
     {
         // Arrange
-        using var client = ScriptedDecisionClient.Answering((_, _) => Task.FromResult(new MailFathom.AI.Decisions.DecisionResponse([])));
+        using var client = ScriptedDecisionClient.Answering((_, _) => Task.FromResult(new AI.Decisions.DecisionResponse([])));
         using var judge = Judging(client);
 
         // Act
@@ -292,7 +292,7 @@ public sealed class SpamModelJudgeTests
         // Arrange
         var clients = new List<ScriptedDecisionClient>();
         var services = Services(admitted: true);
-        services.AddKeyedScoped<MailFathom.AI.Decisions.IDecisionClient>(DecisionFunction.SpamClassification, (_, _) =>
+        services.AddKeyedScoped<AI.Decisions.IDecisionClient>(DecisionFunction.SpamClassification, (_, _) =>
         {
             var client = ScriptedDecisionClient.AnsweringFirstOption();
             clients.Add(client);
@@ -343,9 +343,9 @@ public sealed class SpamModelJudgeTests
                 || record.Properties.Values.Any(value => value?.ToString()?.Contains(fragment, StringComparison.OrdinalIgnoreCase) is true)));
     }
 
-    private static MailFathom.AI.Decisions.DecisionResponse PhishingVerdict() => new(
+    private static AI.Decisions.DecisionResponse PhishingVerdict() => new(
         [
-            new MailFathom.AI.Decisions.DecisionAnswer(
+            new AI.Decisions.DecisionAnswer(
                 SpamClassificationQuestions.VerdictQuestionId,
                 "phishing",
                 new Dictionary<string, double> { ["not_spam"] = 0.25, ["phishing"] = 0.75 }),
@@ -382,7 +382,7 @@ public sealed class SpamModelJudgeTests
         ILogger<SpamModelJudge>? logger = null)
     {
         var services = Services(admitted);
-        services.AddKeyedScoped<MailFathom.AI.Decisions.IDecisionClient>(DecisionFunction.SpamClassification, (_, _) => client);
+        services.AddKeyedScoped<AI.Decisions.IDecisionClient>(DecisionFunction.SpamClassification, (_, _) => client);
         services.AddSingleton(provider => Judge(
             provider,
             egressGuard ?? SensitiveContentEgressGuards.Inactive(),

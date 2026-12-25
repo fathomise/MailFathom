@@ -102,7 +102,7 @@ internal static class SpamClassificationScenario
     /// <returns>The metrics the measurement produced.</returns>
     public static Task<EvaluationResult> RunAsync(
         ReportingConfiguration reporting,
-        MailFathom.AI.Decisions.IDecisionClient model,
+        AI.Decisions.IDecisionClient model,
         DecisionModelPlan plan,
         int repetition,
         SpendMeter modelSpend,
@@ -120,7 +120,7 @@ internal static class SpamClassificationScenario
     /// <returns>The metrics the measurement produced.</returns>
     public static Task<EvaluationResult> RunCaseAsync(
         ReportingConfiguration reporting,
-        MailFathom.AI.Decisions.IDecisionClient model,
+        AI.Decisions.IDecisionClient model,
         DecisionModelPlan plan,
         SpamClassificationCase scenario,
         int repetition,
@@ -140,7 +140,7 @@ internal static class SpamClassificationScenario
         Justification = "Disposing the caching wrapper would dispose the caller's model client, which this scenario does not own.")]
     private static async Task<EvaluationResult> MeasureAsync(
         ReportingConfiguration reporting,
-        MailFathom.AI.Decisions.IDecisionClient model,
+        AI.Decisions.IDecisionClient model,
         DecisionModelPlan plan,
         string scenarioName,
         IReadOnlyList<SpamClassificationCase> cases,

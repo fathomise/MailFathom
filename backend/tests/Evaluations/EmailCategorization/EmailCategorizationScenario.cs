@@ -46,7 +46,7 @@ internal static class EmailCategorizationScenario
         Justification = "Disposing the caching wrapper would dispose the caller's model client, which this scenario does not own.")]
     public static async Task<EvaluationResult> RunAsync(
         ReportingConfiguration reporting,
-        MailFathom.AI.Decisions.IDecisionClient model,
+        AI.Decisions.IDecisionClient model,
         DecisionModelPlan plan,
         int repetition,
         SpendMeter modelSpend,
@@ -121,7 +121,7 @@ internal static class EmailCategorizationScenario
 
     /// <summary>Asks about one fixed message under each number of own categories, so what a request is counted at can be read against the limit one account may hold.</summary>
     private static async Task<IReadOnlyList<(int OwnCategories, long? InputTokens)>> CountInputAsync(
-        MailFathom.AI.Decisions.IDecisionClient model,
+        AI.Decisions.IDecisionClient model,
         SpamModelEvidenceReader evidenceReader,
         SensitiveContentEgressGuard egressGuard,
         DecisionModelPlan plan,
@@ -135,7 +135,7 @@ internal static class EmailCategorizationScenario
 
         foreach (var ownCategories in EmailCategorizationEvaluator.CountedOwnCategories)
         {
-            MailFathom.AI.Decisions.DecisionQuestion[] questions =
+            AI.Decisions.DecisionQuestion[] questions =
             [
                 EmailCategoryQuestions.Default,
                 .. Enumerable.Range(0, ownCategories).Select(static index => EmailCategoryQuestions.For(new OwnMailCategory(
@@ -145,7 +145,7 @@ internal static class EmailCategorizationScenario
             var input = await EmailCategoryTurn.ComposeAsync(
                 new EmailCategoryEvidence(evidence, ConversationOpening: null),
                 egressGuard,
-                Math.Max(0, plan.MaximumRequestCharacters - MailFathom.AI.Decisions.DecisionQuestionSet.ReservedCharactersOf(questions)),
+                Math.Max(0, plan.MaximumRequestCharacters - AI.Decisions.DecisionQuestionSet.ReservedCharactersOf(questions)),
                 cancellationToken);
 
             counts.Add((ownCategories, await CountedInputTokensAsync(model, input, questions, cancellationToken)));
@@ -156,9 +156,9 @@ internal static class EmailCategorizationScenario
 
     /// <summary>Asks once and reads what the provider counted, with a provider that failed reading as no count, which the answered check already fails.</summary>
     private static async Task<long?> CountedInputTokensAsync(
-        MailFathom.AI.Decisions.IDecisionClient model,
+        AI.Decisions.IDecisionClient model,
         string input,
-        IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
+        IReadOnlyList<AI.Decisions.DecisionQuestion> questions,
         CancellationToken cancellationToken)
     {
         try

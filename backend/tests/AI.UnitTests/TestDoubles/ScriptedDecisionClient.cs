@@ -10,12 +10,12 @@ namespace MailFathom.AI.UnitTests.TestDoubles;
 /// Answers are produced per call rather than queued, because a middleware test asks the same thing several times and a
 /// script that ran out would fail the test for a reason unrelated to the middleware.
 /// </remarks>
-internal sealed class ScriptedDecisionClient : MailFathom.AI.Decisions.IDecisionClient
+internal sealed class ScriptedDecisionClient : AI.Decisions.IDecisionClient
 {
-    private readonly Func<IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion>, CancellationToken, Task<MailFathom.AI.Decisions.DecisionResponse>> answer;
+    private readonly Func<IReadOnlyList<AI.Decisions.DecisionQuestion>, CancellationToken, Task<AI.Decisions.DecisionResponse>> answer;
     private readonly List<DecisionCall> calls = [];
 
-    private ScriptedDecisionClient(Func<IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion>, CancellationToken, Task<MailFathom.AI.Decisions.DecisionResponse>> answer) =>
+    private ScriptedDecisionClient(Func<IReadOnlyList<AI.Decisions.DecisionQuestion>, CancellationToken, Task<AI.Decisions.DecisionResponse>> answer) =>
         this.answer = answer;
 
     /// <summary>Gets what each call was asked, in order.</summary>
@@ -33,7 +33,7 @@ internal sealed class ScriptedDecisionClient : MailFathom.AI.Decisions.IDecision
         long outputTokens = 0,
         string modelId = "vendor/decider-2026-10-01") =>
         new((questions, _) => Task.FromResult(
-            new MailFathom.AI.Decisions.DecisionResponse([.. questions.Select(FirstOptionOf)])
+            new AI.Decisions.DecisionResponse([.. questions.Select(FirstOptionOf)])
             {
                 ModelId = modelId,
                 Usage = inputTokens is { } input
@@ -44,7 +44,7 @@ internal sealed class ScriptedDecisionClient : MailFathom.AI.Decisions.IDecision
     /// <summary>Builds a client that answers every call the way the given script decides.</summary>
     /// <param name="answer">Answers one call from the questions it asked.</param>
     public static ScriptedDecisionClient Answering(
-        Func<IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion>, CancellationToken, Task<MailFathom.AI.Decisions.DecisionResponse>> answer) => new(answer);
+        Func<IReadOnlyList<AI.Decisions.DecisionQuestion>, CancellationToken, Task<AI.Decisions.DecisionResponse>> answer) => new(answer);
 
     /// <summary>Builds a client that fails every call the way the given exception says.</summary>
     /// <param name="failure">What every call raises.</param>
@@ -59,10 +59,10 @@ internal sealed class ScriptedDecisionClient : MailFathom.AI.Decisions.IDecision
     });
 
     /// <inheritdoc />
-    public Task<MailFathom.AI.Decisions.DecisionResponse> DecideAsync(
+    public Task<AI.Decisions.DecisionResponse> DecideAsync(
         IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
-        IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
-        MailFathom.AI.Decisions.DecisionOptions? options = null,
+        IReadOnlyList<AI.Decisions.DecisionQuestion> questions,
+        AI.Decisions.DecisionOptions? options = null,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -79,7 +79,7 @@ internal sealed class ScriptedDecisionClient : MailFathom.AI.Decisions.IDecision
     /// <inheritdoc />
     public void Dispose() => this.IsDisposed = true;
 
-    private static MailFathom.AI.Decisions.DecisionAnswer FirstOptionOf(MailFathom.AI.Decisions.DecisionQuestion question) => new(
+    private static AI.Decisions.DecisionAnswer FirstOptionOf(AI.Decisions.DecisionQuestion question) => new(
         question.Id,
         question.Options[0].Value,
         question.Options.ToDictionary(option => option.Value, option => option == question.Options[0] ? 1d : 0d));
@@ -90,6 +90,6 @@ internal sealed class ScriptedDecisionClient : MailFathom.AI.Decisions.IDecision
     /// <param name="Options">The options it carried.</param>
     internal sealed record DecisionCall(
         IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> Input,
-        IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> Questions,
-        MailFathom.AI.Decisions.DecisionOptions? Options);
+        IReadOnlyList<AI.Decisions.DecisionQuestion> Questions,
+        AI.Decisions.DecisionOptions? Options);
 }

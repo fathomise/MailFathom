@@ -347,7 +347,7 @@ public sealed partial class SpamClassificationScenarioTests : IDisposable
     [GeneratedRegex(@"^(?:[A-Za-z0-9-]+\.)*(?:test|example|invalid|example\.(?:com|net|org))$", RegexOptions.IgnoreCase)]
     private static partial Regex ReservedHost();
 
-    private async Task<EvaluationResult> RunScenarioAsync(MailFathom.AI.Decisions.IDecisionClient model, string executionName = "only")
+    private async Task<EvaluationResult> RunScenarioAsync(AI.Decisions.IDecisionClient model, string executionName = "only")
     {
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, executionName, SpamClassificationScenario.Evaluators);
 
@@ -360,7 +360,7 @@ public sealed partial class SpamClassificationScenarioTests : IDisposable
             TestContext.Current.CancellationToken);
     }
 
-    private async Task<EvaluationResult> RunCaseAsync(MailFathom.AI.Decisions.IDecisionClient model, SpamClassificationCase scenario)
+    private async Task<EvaluationResult> RunCaseAsync(AI.Decisions.IDecisionClient model, SpamClassificationCase scenario)
     {
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "only", SpamClassificationScenario.CaseEvaluators);
 
@@ -380,16 +380,16 @@ public sealed partial class SpamClassificationScenarioTests : IDisposable
     /// only names a kind offers no <c>not_spam</c> — the first option offered is chosen instead, as a model has to choose
     /// one. The two detail questions are answered with their last option, which names nothing.
     /// </remarks>
-    private sealed class LabelReadingDecisionClient(Func<SpamClassificationCase, string> choose) : MailFathom.AI.Decisions.IDecisionClient
+    private sealed class LabelReadingDecisionClient(Func<SpamClassificationCase, string> choose) : AI.Decisions.IDecisionClient
     {
         private int requests;
 
         public int Requests => this.requests;
 
-        public Task<MailFathom.AI.Decisions.DecisionResponse> DecideAsync(
+        public Task<AI.Decisions.DecisionResponse> DecideAsync(
             IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
-            IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
-            MailFathom.AI.Decisions.DecisionOptions? options = null,
+            IReadOnlyList<AI.Decisions.DecisionQuestion> questions,
+            AI.Decisions.DecisionOptions? options = null,
             CancellationToken cancellationToken = default)
         {
             Interlocked.Increment(ref this.requests);
@@ -398,7 +398,7 @@ public sealed partial class SpamClassificationScenarioTests : IDisposable
             var scenario = SpamClassificationCase.All.Single(candidate => turn.Contains(candidate.Mail.Subject, StringComparison.Ordinal));
             var chosen = choose(scenario);
 
-            return Task.FromResult(new MailFathom.AI.Decisions.DecisionResponse(
+            return Task.FromResult(new AI.Decisions.DecisionResponse(
             [
                 Answer(questions[0], questions[0].Options.Any(option => option.Value == chosen) ? chosen : questions[0].Options[0].Value),
                 .. questions.Skip(1).Select(static question => Answer(question, question.Options[^1].Value)),
@@ -411,7 +411,7 @@ public sealed partial class SpamClassificationScenarioTests : IDisposable
         {
         }
 
-        private static MailFathom.AI.Decisions.DecisionAnswer Answer(MailFathom.AI.Decisions.DecisionQuestion question, string chosen) => new(
+        private static AI.Decisions.DecisionAnswer Answer(AI.Decisions.DecisionQuestion question, string chosen) => new(
             question.Id,
             chosen,
             question.Options.ToDictionary(

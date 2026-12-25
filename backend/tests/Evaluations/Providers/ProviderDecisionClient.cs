@@ -29,11 +29,11 @@ namespace MailFathom.Evaluations.Providers;
 /// cache served is charged nothing.
 /// </para>
 /// </remarks>
-internal sealed class ProviderDecisionClient : MailFathom.AI.Decisions.DelegatingDecisionClient
+internal sealed class ProviderDecisionClient : AI.Decisions.DelegatingDecisionClient
 {
     private readonly HttpMessageHandler transport;
 
-    private ProviderDecisionClient(MailFathom.AI.Decisions.IDecisionClient innerClient, HttpMessageHandler transport)
+    private ProviderDecisionClient(AI.Decisions.IDecisionClient innerClient, HttpMessageHandler transport)
         : base(innerClient) =>
         this.transport = transport;
 
@@ -100,15 +100,15 @@ internal sealed class ProviderDecisionClient : MailFathom.AI.Decisions.Delegatin
     /// <summary>Asks again when the classified failure says the same request may succeed later, and never otherwise.</summary>
     /// <remarks>The classified failure carries no response, so a provider's <c>Retry-After</c> does not reach it and a rate limit takes the longer delay of one that named no time.</remarks>
     private sealed class TransientRetryDecisionClient(
-        MailFathom.AI.Decisions.IDecisionClient innerClient,
+        AI.Decisions.IDecisionClient innerClient,
         TimeProvider timeProvider,
         SemaphoreSlim callsInFlight)
-        : MailFathom.AI.Decisions.DelegatingDecisionClient(innerClient)
+        : AI.Decisions.DelegatingDecisionClient(innerClient)
     {
-        public override async Task<MailFathom.AI.Decisions.DecisionResponse> DecideAsync(
+        public override async Task<AI.Decisions.DecisionResponse> DecideAsync(
             IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
-            IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
-            MailFathom.AI.Decisions.DecisionOptions? options = null,
+            IReadOnlyList<AI.Decisions.DecisionQuestion> questions,
+            AI.Decisions.DecisionOptions? options = null,
             CancellationToken cancellationToken = default)
         {
             var asked = input as IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> ?? [.. input];
@@ -134,10 +134,10 @@ internal sealed class ProviderDecisionClient : MailFathom.AI.Decisions.Delegatin
         private static ProviderCallFailure AsProviderFailure(DecisionFailedException failure) =>
             failure.Failure is DecisionFailure.RateLimited ? ProviderCallFailure.RateLimited : ProviderCallFailure.TransportFaulted;
 
-        private async Task<MailFathom.AI.Decisions.DecisionResponse> SendAsync(
+        private async Task<AI.Decisions.DecisionResponse> SendAsync(
             IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> input,
-            IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
-            MailFathom.AI.Decisions.DecisionOptions? options,
+            IReadOnlyList<AI.Decisions.DecisionQuestion> questions,
+            AI.Decisions.DecisionOptions? options,
             CancellationToken cancellationToken)
         {
             await callsInFlight.WaitAsync(cancellationToken);

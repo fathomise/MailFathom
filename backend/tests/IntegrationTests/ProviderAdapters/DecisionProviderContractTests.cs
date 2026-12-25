@@ -49,10 +49,10 @@ public sealed class DecisionProviderContractTests
     private static readonly Microsoft.Extensions.AI.ChatMessage[] Input =
         [new(Microsoft.Extensions.AI.ChatRole.User, "Congratulations! You have won a prize. Send your bank details to claim it today.")];
 
-    private static readonly MailFathom.AI.Decisions.DecisionQuestion[] Questions =
+    private static readonly AI.Decisions.DecisionQuestion[] Questions =
     [
-        MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this message unsolicited bulk or deceptive mail?"),
-        MailFathom.AI.Decisions.DecisionQuestion.Choice(
+        AI.Decisions.DecisionQuestion.YesNo("spam", "Is this message unsolicited bulk or deceptive mail?"),
+        AI.Decisions.DecisionQuestion.Choice(
             "kind",
             "What kind of message is it?",
             [new("phishing", "It asks for credentials, payment, or personal details."), new("ordinary", "It is ordinary correspondence.")]),

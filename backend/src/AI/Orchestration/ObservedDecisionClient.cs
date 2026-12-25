@@ -21,7 +21,7 @@ namespace MailFathom.AI.Orchestration;
 /// failure the attempts ended on, which is the one an operator acts on.
 /// </para>
 /// </remarks>
-internal sealed class ObservedDecisionClient : MailFathom.AI.Decisions.DelegatingDecisionClient
+internal sealed class ObservedDecisionClient : DelegatingDecisionClient
 {
     private readonly DecisionTelemetry telemetry;
     private readonly DecisionModelPlan plan;
@@ -35,7 +35,7 @@ internal sealed class ObservedDecisionClient : MailFathom.AI.Decisions.Delegatin
     /// <param name="timeProvider">Measures how long a call took.</param>
     /// <exception cref="ArgumentNullException">Thrown when an argument is <see langword="null" />.</exception>
     internal ObservedDecisionClient(
-        MailFathom.AI.Decisions.IDecisionClient innerClient,
+        IDecisionClient innerClient,
         DecisionTelemetry telemetry,
         DecisionModelPlan plan,
         TimeProvider timeProvider)
@@ -48,14 +48,14 @@ internal sealed class ObservedDecisionClient : MailFathom.AI.Decisions.Delegatin
         this.telemetry = telemetry;
         this.plan = plan;
         this.timeProvider = timeProvider;
-        this.providerName = innerClient.GetService<MailFathom.AI.Decisions.DecisionClientMetadata>()?.ProviderName ?? "unknown";
+        this.providerName = innerClient.GetService<DecisionClientMetadata>()?.ProviderName ?? "unknown";
     }
 
     /// <inheritdoc />
-    public override async Task<MailFathom.AI.Decisions.DecisionResponse> DecideAsync(
+    public override async Task<DecisionResponse> DecideAsync(
         IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
-        IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
-        MailFathom.AI.Decisions.DecisionOptions? options = null,
+        IReadOnlyList<DecisionQuestion> questions,
+        DecisionOptions? options = null,
         CancellationToken cancellationToken = default)
     {
         using var span = this.telemetry.ActivitySource.StartActivity(DecisionTelemetry.SpanName, ActivityKind.Client);

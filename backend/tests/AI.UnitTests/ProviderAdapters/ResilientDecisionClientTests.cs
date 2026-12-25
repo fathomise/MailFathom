@@ -29,7 +29,7 @@ public sealed class ResilientDecisionClientTests
 
     private static readonly Microsoft.Extensions.AI.ChatMessage[] Input = [new(Microsoft.Extensions.AI.ChatRole.User, "Your parcel is waiting, pay the fee here.")];
 
-    private static readonly MailFathom.AI.Decisions.DecisionQuestion[] Questions = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
+    private static readonly AI.Decisions.DecisionQuestion[] Questions = [AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
 
     [Fact]
     public async Task DecideAsync_AModelThatAnswered_ReturnsTheAnswerAndReportsTheProviderWorking()
@@ -43,7 +43,7 @@ public sealed class ResilientDecisionClientTests
         var response = await client.DecideAsync(Input, Questions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Equal(MailFathom.AI.Decisions.DecisionQuestion.Yes, response.AnswerTo("spam").Value);
+        Assert.Equal(AI.Decisions.DecisionQuestion.Yes, response.AnswerTo("spam").Value);
         healthRecorder.Received(1).RecordServed(AiProviderRole.Decision);
     }
 
@@ -176,14 +176,14 @@ public sealed class ResilientDecisionClientTests
         await operationRunner.Received(1).RunAsync(
             OutboundDependency.AiProviderInvocation,
             "decider",
-            Arg.Any<Func<CancellationToken, Task<MailFathom.AI.Decisions.DecisionResponse>>>(),
+            Arg.Any<Func<CancellationToken, Task<AI.Decisions.DecisionResponse>>>(),
             Arg.Any<CancellationToken>());
     }
 
     private static DecisionModelPlan Plan() => new("decider", Address: null, "vendor/decider-2026-10-01", Deadline, 32_000);
 
     private static ResilientDecisionClient ClientOver(
-        MailFathom.AI.Decisions.IDecisionClient inner,
+        AI.Decisions.IDecisionClient inner,
         IAiProviderHealthRecorder healthRecorder,
         bool declineTheCall = false) =>
         new(inner, Plan(), PassThroughRunner(declineTheCall), healthRecorder, NullLogger.Instance);
@@ -195,7 +195,7 @@ public sealed class ResilientDecisionClientTests
             .RunAsync(
                 Arg.Any<OutboundDependency>(),
                 Arg.Any<string>(),
-                Arg.Any<Func<CancellationToken, Task<MailFathom.AI.Decisions.DecisionResponse>>>(),
+                Arg.Any<Func<CancellationToken, Task<AI.Decisions.DecisionResponse>>>(),
                 Arg.Any<CancellationToken>())
             .Returns(call =>
             {
@@ -204,7 +204,7 @@ public sealed class ResilientDecisionClientTests
                     throw new PipelineDeclinedTheOperation();
                 }
 
-                var operation = call.Arg<Func<CancellationToken, Task<MailFathom.AI.Decisions.DecisionResponse>>>()!;
+                var operation = call.Arg<Func<CancellationToken, Task<AI.Decisions.DecisionResponse>>>()!;
 
                 return operation(call.Arg<CancellationToken>());
             });

@@ -300,8 +300,8 @@ public sealed class EvaluationStoreTests : IDisposable
     {
         // Arrange
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "only", []);
-        MailFathom.AI.Decisions.DecisionQuestion[] asked = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
-        MailFathom.AI.Decisions.DecisionQuestion[] reworded = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Would the recipient call this spam?")];
+        AI.Decisions.DecisionQuestion[] asked = [AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
+        AI.Decisions.DecisionQuestion[] reworded = [AI.Decisions.DecisionQuestion.YesNo("spam", "Would the recipient call this spam?")];
 
         // Act
         bool[] reached =
@@ -323,7 +323,7 @@ public sealed class EvaluationStoreTests : IDisposable
     public async Task CacheDecisionsOverAsync_AChangedModelAddressOrRepetitionCount_AsksTheModelAgain()
     {
         // Arrange
-        MailFathom.AI.Decisions.DecisionQuestion[] asked = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
+        AI.Decisions.DecisionQuestion[] asked = [AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "only", []);
         var declaringTwo = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "two", [], repetitions: 2);
         var plan = DeciderPlan();
@@ -347,7 +347,7 @@ public sealed class EvaluationStoreTests : IDisposable
     public async Task CacheDecisionsOverAsync_ADecisionAnEarlierRunAsked_TalliesItAsReplayed()
     {
         // Arrange
-        MailFathom.AI.Decisions.DecisionQuestion[] asked = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
+        AI.Decisions.DecisionQuestion[] asked = [AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
         await DecisionReachesTheModelAsync(EvaluationStore.OpenUnjudgedAt(this.store.FullName, "first", []), asked);
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "second", []);
 
@@ -407,7 +407,7 @@ public sealed class EvaluationStoreTests : IDisposable
         Justification = "Disposing the caching wrapper would dispose the model, which this method already disposes.")]
     private static async Task<bool> DecisionReachesTheModelAsync(
         ReportingConfiguration reporting,
-        MailFathom.AI.Decisions.DecisionQuestion[] questions,
+        AI.Decisions.DecisionQuestion[] questions,
         DecisionModelPlan? plan = null)
     {
         using var model = new CountingDecisionClient();
@@ -465,23 +465,23 @@ public sealed class EvaluationStoreTests : IDisposable
         Microsoft.Extensions.AI.AIFunctionFactory.CreateDeclaration(name, description, JsonElement.Parse(schema));
 
     /// <summary>A decision model answering yes to everything, counting how often it was asked.</summary>
-    private sealed class CountingDecisionClient : MailFathom.AI.Decisions.IDecisionClient
+    private sealed class CountingDecisionClient : AI.Decisions.IDecisionClient
     {
         public int Requests { get; private set; }
 
-        public Task<MailFathom.AI.Decisions.DecisionResponse> DecideAsync(
+        public Task<AI.Decisions.DecisionResponse> DecideAsync(
             IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
-            IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
-            MailFathom.AI.Decisions.DecisionOptions? options = null,
+            IReadOnlyList<AI.Decisions.DecisionQuestion> questions,
+            AI.Decisions.DecisionOptions? options = null,
             CancellationToken cancellationToken = default)
         {
             this.Requests++;
 
-            return Task.FromResult(new MailFathom.AI.Decisions.DecisionResponse(
-                [.. questions.Select(question => new MailFathom.AI.Decisions.DecisionAnswer(
+            return Task.FromResult(new AI.Decisions.DecisionResponse(
+                [.. questions.Select(question => new AI.Decisions.DecisionAnswer(
                     question.Id,
-                    MailFathom.AI.Decisions.DecisionQuestion.Yes,
-                    new Dictionary<string, double> { [MailFathom.AI.Decisions.DecisionQuestion.Yes] = 1, [MailFathom.AI.Decisions.DecisionQuestion.No] = 0 }))]));
+                    AI.Decisions.DecisionQuestion.Yes,
+                    new Dictionary<string, double> { [AI.Decisions.DecisionQuestion.Yes] = 1, [AI.Decisions.DecisionQuestion.No] = 0 }))]));
         }
 
         public object? GetService(Type serviceType, object? serviceKey = null) => null;

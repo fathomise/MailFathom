@@ -13,10 +13,10 @@ public sealed class DistributedCachingDecisionClientTests
 {
     private static readonly Microsoft.Extensions.AI.ChatMessage[] Input = [new(Microsoft.Extensions.AI.ChatRole.User, "Your parcel is waiting, pay the fee here.")];
 
-    private static readonly MailFathom.AI.Decisions.DecisionQuestion[] Questions =
+    private static readonly AI.Decisions.DecisionQuestion[] Questions =
     [
-        MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this unsolicited bulk or deceptive mail?"),
-        MailFathom.AI.Decisions.DecisionQuestion.Choice("kind", "What kind of mail is it?", [new("phishing", "Asks for credentials or payment."), new("ordinary", string.Empty)]),
+        AI.Decisions.DecisionQuestion.YesNo("spam", "Is this unsolicited bulk or deceptive mail?"),
+        AI.Decisions.DecisionQuestion.Choice("kind", "What kind of mail is it?", [new("phishing", "Asks for credentials or payment."), new("ordinary", string.Empty)]),
     ];
 
     [Fact]
@@ -24,7 +24,7 @@ public sealed class DistributedCachingDecisionClientTests
     {
         // Arrange
         using var model = ScriptedDecisionClient.AnsweringFirstOption(inputTokens: 40, outputTokens: 0);
-        using var client = new MailFathom.AI.Decisions.DistributedCachingDecisionClient(model, new DictionaryCache());
+        using var client = new AI.Decisions.DistributedCachingDecisionClient(model, new DictionaryCache());
 
         // Act
         var first = await client.DecideAsync(Input, Questions, cancellationToken: TestContext.Current.CancellationToken);
@@ -45,8 +45,8 @@ public sealed class DistributedCachingDecisionClientTests
     {
         // Arrange
         using var model = ScriptedDecisionClient.AnsweringFirstOption();
-        using var client = new MailFathom.AI.Decisions.DistributedCachingDecisionClient(model, new DictionaryCache());
-        MailFathom.AI.Decisions.DecisionQuestion[] reworded = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Would the recipient call this spam?"), Questions[1]];
+        using var client = new AI.Decisions.DistributedCachingDecisionClient(model, new DictionaryCache());
+        AI.Decisions.DecisionQuestion[] reworded = [AI.Decisions.DecisionQuestion.YesNo("spam", "Would the recipient call this spam?"), Questions[1]];
 
         await client.DecideAsync(Input, Questions, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -63,14 +63,14 @@ public sealed class DistributedCachingDecisionClientTests
         // Arrange
         using var model = ScriptedDecisionClient.AnsweringFirstOption();
         var cache = new DictionaryCache();
-        using var client = new MailFathom.AI.Decisions.DistributedCachingDecisionClient(model, cache) { CacheKeyAdditionalValues = ["vendor/decider-a"] };
-        using var elsewhere = new MailFathom.AI.Decisions.DistributedCachingDecisionClient(model, cache) { CacheKeyAdditionalValues = ["vendor/decider-b"] };
+        using var client = new AI.Decisions.DistributedCachingDecisionClient(model, cache) { CacheKeyAdditionalValues = ["vendor/decider-a"] };
+        using var elsewhere = new AI.Decisions.DistributedCachingDecisionClient(model, cache) { CacheKeyAdditionalValues = ["vendor/decider-b"] };
 
         await client.DecideAsync(Input, Questions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
         await client.DecideAsync([new(Microsoft.Extensions.AI.ChatRole.User, "Minutes of Tuesday's meeting attached.")], Questions, cancellationToken: TestContext.Current.CancellationToken);
-        await client.DecideAsync(Input, Questions, new MailFathom.AI.Decisions.DecisionOptions { ModelId = "vendor/decider-c" }, TestContext.Current.CancellationToken);
+        await client.DecideAsync(Input, Questions, new AI.Decisions.DecisionOptions { ModelId = "vendor/decider-c" }, TestContext.Current.CancellationToken);
         await elsewhere.DecideAsync(Input, Questions, cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert

@@ -27,7 +27,7 @@ namespace MailFathom.AI.ProviderAdapters;
 /// There is no fallback model, for the reason <see cref="DecisionModelPlan" /> gives.
 /// </para>
 /// </remarks>
-internal sealed class ResilientDecisionClient : MailFathom.AI.Decisions.DelegatingDecisionClient
+internal sealed class ResilientDecisionClient : Decisions.DelegatingDecisionClient
 {
     private readonly DecisionModelPlan plan;
     private readonly IOutboundOperationRunner operationRunner;
@@ -42,7 +42,7 @@ internal sealed class ResilientDecisionClient : MailFathom.AI.Decisions.Delegati
     /// <param name="logger">Records the outcome without recording any input or answer.</param>
     /// <exception cref="ArgumentNullException">Thrown when an argument is <see langword="null" />.</exception>
     internal ResilientDecisionClient(
-        MailFathom.AI.Decisions.IDecisionClient innerClient,
+        Decisions.IDecisionClient innerClient,
         DecisionModelPlan plan,
         IOutboundOperationRunner operationRunner,
         IAiProviderHealthRecorder healthRecorder,
@@ -62,10 +62,10 @@ internal sealed class ResilientDecisionClient : MailFathom.AI.Decisions.Delegati
 
     /// <inheritdoc />
     /// <exception cref="DecisionFailedException">Thrown when the call produced no answers, naming which kind of failure ended it.</exception>
-    public override async Task<MailFathom.AI.Decisions.DecisionResponse> DecideAsync(
+    public override async Task<Decisions.DecisionResponse> DecideAsync(
         IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
-        IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
-        MailFathom.AI.Decisions.DecisionOptions? options = null,
+        IReadOnlyList<Decisions.DecisionQuestion> questions,
+        Decisions.DecisionOptions? options = null,
         CancellationToken cancellationToken = default)
     {
         try
@@ -87,10 +87,10 @@ internal sealed class ResilientDecisionClient : MailFathom.AI.Decisions.Delegati
     }
 
     /// <summary>Runs the call under the resilience budget, and classifies the failure the attempts ended on.</summary>
-    private async Task<MailFathom.AI.Decisions.DecisionResponse> SendUnderBudgetAsync(
+    private async Task<Decisions.DecisionResponse> SendUnderBudgetAsync(
         IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> input,
-        IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
-        MailFathom.AI.Decisions.DecisionOptions? options,
+        IReadOnlyList<Decisions.DecisionQuestion> questions,
+        Decisions.DecisionOptions? options,
         CancellationToken cancellationToken)
     {
         try
@@ -114,10 +114,10 @@ internal sealed class ResilientDecisionClient : MailFathom.AI.Decisions.Delegati
     }
 
     /// <summary>Sends one attempt under this deployment's own deadline.</summary>
-    private async Task<MailFathom.AI.Decisions.DecisionResponse> SendAsync(
+    private async Task<Decisions.DecisionResponse> SendAsync(
         IReadOnlyList<Microsoft.Extensions.AI.ChatMessage> input,
-        IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
-        MailFathom.AI.Decisions.DecisionOptions? options,
+        IReadOnlyList<Decisions.DecisionQuestion> questions,
+        Decisions.DecisionOptions? options,
         CancellationToken cancellationToken)
     {
         using var attemptDeadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);

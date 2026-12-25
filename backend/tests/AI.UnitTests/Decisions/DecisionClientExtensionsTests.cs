@@ -14,7 +14,7 @@ public sealed class DecisionClientExtensionsTests
 {
     private const string ToolName = "judge_spam";
 
-    private static readonly MailFathom.AI.Decisions.DecisionQuestion[] Questions = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", "Is this spam?")];
+    private static readonly DecisionQuestion[] Questions = [DecisionQuestion.YesNo("spam", "Is this spam?")];
 
     [Fact]
     public async Task AsAIFunction_CalledByAnAgent_AsksTheFixedQuestionsAboutTheTextTheAgentPassed()
@@ -40,7 +40,7 @@ public sealed class DecisionClientExtensionsTests
         Assert.Equal("Claim your prize now.", call.Input.Single().Text);
         Assert.Same(Questions[0], Assert.Single(call.Questions));
         var result = Assert.Single(chat.Calls[1].Messages.SelectMany(message => message.Contents).OfType<Microsoft.Extensions.AI.FunctionResultContent>());
-        Assert.Contains(MailFathom.AI.Decisions.DecisionQuestion.Yes, result.Result?.ToString(), StringComparison.Ordinal);
+        Assert.Contains(DecisionQuestion.Yes, result.Result?.ToString(), StringComparison.Ordinal);
         Assert.Equal("It is spam.", answer.Text);
     }
 

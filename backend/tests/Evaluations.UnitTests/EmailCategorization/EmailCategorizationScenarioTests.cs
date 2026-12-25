@@ -156,7 +156,7 @@ public sealed partial class EmailCategorizationScenarioTests : IDisposable
     [GeneratedRegex(@"@(?:[A-Za-z0-9-]+\.)*(?:test|example|invalid|example\.(?:com|net|org))$", RegexOptions.IgnoreCase)]
     private static partial Regex ReservedAddress();
 
-    private async Task<EvaluationResult> RunScenarioAsync(MailFathom.AI.Decisions.IDecisionClient model)
+    private async Task<EvaluationResult> RunScenarioAsync(AI.Decisions.IDecisionClient model)
     {
         var reporting = EvaluationStore.OpenUnjudgedAt(this.store.FullName, "only", EmailCategorizationScenario.Evaluators);
 
@@ -172,21 +172,21 @@ public sealed partial class EmailCategorizationScenarioTests : IDisposable
     /// <summary>A decision model that reads which labelled message it was shown, by its subject, and answers what a policy says for it.</summary>
     private sealed class LabelReadingDecisionClient(
         Func<EmailCategorizationCase, DefaultMailCategory> choose,
-        Func<EmailCategorizationCase, string, bool> matches) : MailFathom.AI.Decisions.IDecisionClient
+        Func<EmailCategorizationCase, string, bool> matches) : AI.Decisions.IDecisionClient
     {
-        public Task<MailFathom.AI.Decisions.DecisionResponse> DecideAsync(
+        public Task<AI.Decisions.DecisionResponse> DecideAsync(
             IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
-            IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
-            MailFathom.AI.Decisions.DecisionOptions? options = null,
+            IReadOnlyList<AI.Decisions.DecisionQuestion> questions,
+            AI.Decisions.DecisionOptions? options = null,
             CancellationToken cancellationToken = default)
         {
             var turn = string.Concat(input.Select(static message => message.Text));
             var scenario = EmailCategorizationCase.All.Single(candidate => turn.Contains(candidate.Subject, StringComparison.Ordinal));
             var chosen = choose(scenario).ToString();
 
-            return Task.FromResult(new MailFathom.AI.Decisions.DecisionResponse(
+            return Task.FromResult(new AI.Decisions.DecisionResponse(
             [
-                new MailFathom.AI.Decisions.DecisionAnswer(
+                new AI.Decisions.DecisionAnswer(
                     questions[0].Id,
                     chosen,
                     questions[0].Options.ToDictionary(static option => option.Value, option => option.Value == chosen ? 0.9 : 0.1 / 6, StringComparer.Ordinal)),
@@ -203,18 +203,18 @@ public sealed partial class EmailCategorizationScenarioTests : IDisposable
         {
         }
 
-        private static MailFathom.AI.Decisions.DecisionAnswer YesNo(MailFathom.AI.Decisions.DecisionQuestion question, bool yes) => new(
+        private static AI.Decisions.DecisionAnswer YesNo(AI.Decisions.DecisionQuestion question, bool yes) => new(
             question.Id,
-            yes ? MailFathom.AI.Decisions.DecisionQuestion.Yes : MailFathom.AI.Decisions.DecisionQuestion.No,
-            new Dictionary<string, double> { [MailFathom.AI.Decisions.DecisionQuestion.Yes] = yes ? 0.9 : 0.1, [MailFathom.AI.Decisions.DecisionQuestion.No] = yes ? 0.1 : 0.9 });
+            yes ? AI.Decisions.DecisionQuestion.Yes : AI.Decisions.DecisionQuestion.No,
+            new Dictionary<string, double> { [AI.Decisions.DecisionQuestion.Yes] = yes ? 0.9 : 0.1, [AI.Decisions.DecisionQuestion.No] = yes ? 0.1 : 0.9 });
     }
 
-    private sealed class UnreachableDecisionClient : MailFathom.AI.Decisions.IDecisionClient
+    private sealed class UnreachableDecisionClient : AI.Decisions.IDecisionClient
     {
-        public Task<MailFathom.AI.Decisions.DecisionResponse> DecideAsync(
+        public Task<AI.Decisions.DecisionResponse> DecideAsync(
             IEnumerable<Microsoft.Extensions.AI.ChatMessage> input,
-            IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions,
-            MailFathom.AI.Decisions.DecisionOptions? options = null,
+            IReadOnlyList<AI.Decisions.DecisionQuestion> questions,
+            AI.Decisions.DecisionOptions? options = null,
             CancellationToken cancellationToken = default) =>
             throw new DecisionFailedException("model-under-test", DecisionFailure.TransportFaulted);
 

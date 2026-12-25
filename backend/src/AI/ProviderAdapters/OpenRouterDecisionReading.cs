@@ -39,7 +39,7 @@ internal static class OpenRouterDecisionReading
     /// <param name="modelAlias">The deployment's name for the model, which an unreadable answer is reported under.</param>
     /// <returns>The answers, in the order the questions were asked.</returns>
     /// <exception cref="DecisionFailedException">Thrown when the body is not one readable answer per question it carries.</exception>
-    public static MailFathom.AI.Decisions.DecisionResponse Read(string body, IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions, string modelAlias)
+    public static Decisions.DecisionResponse Read(string body, IReadOnlyList<Decisions.DecisionQuestion> questions, string modelAlias)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(questions);
@@ -71,7 +71,7 @@ internal static class OpenRouterDecisionReading
         }
     }
 
-    private static MailFathom.AI.Decisions.DecisionResponse ReadDocument(JsonElement root, IReadOnlyList<MailFathom.AI.Decisions.DecisionQuestion> questions, Microsoft.Extensions.AI.UsageDetails usage)
+    private static Decisions.DecisionResponse ReadDocument(JsonElement root, IReadOnlyList<Decisions.DecisionQuestion> questions, Microsoft.Extensions.AI.UsageDetails usage)
     {
         var answers = root.GetProperty("answers");
 
@@ -80,14 +80,14 @@ internal static class OpenRouterDecisionReading
             throw NotTheContract();
         }
 
-        MailFathom.AI.Decisions.DecisionAnswer[] read =
+        Decisions.DecisionAnswer[] read =
         [
             .. questions.Select(question => answers.TryGetProperty(question.Id, out var answer)
                 ? ReadAnswer(question, answer)
-                : MailFathom.AI.Decisions.DecisionAnswer.Unanswered(question.Id)),
+                : Decisions.DecisionAnswer.Unanswered(question.Id)),
         ];
 
-        return new MailFathom.AI.Decisions.DecisionResponse(read)
+        return new Decisions.DecisionResponse(read)
         {
             ResponseId = OptionalString(root, "id"),
             ModelId = root.GetProperty("model").GetString(),
@@ -96,13 +96,13 @@ internal static class OpenRouterDecisionReading
         };
     }
 
-    private static MailFathom.AI.Decisions.DecisionAnswer ReadAnswer(MailFathom.AI.Decisions.DecisionQuestion question, JsonElement answer)
+    private static Decisions.DecisionAnswer ReadAnswer(Decisions.DecisionQuestion question, JsonElement answer)
     {
         var expectedType = question.Kind switch
         {
-            MailFathom.AI.Decisions.DecisionQuestionKind.YesNo => YesNoType,
-            MailFathom.AI.Decisions.DecisionQuestionKind.Choice => ChoiceType,
-            MailFathom.AI.Decisions.DecisionQuestionKind.Scale => ScaleType,
+            Decisions.DecisionQuestionKind.YesNo => YesNoType,
+            Decisions.DecisionQuestionKind.Choice => ChoiceType,
+            Decisions.DecisionQuestionKind.Scale => ScaleType,
             _ => throw NotTheContract(),
         };
 
@@ -114,29 +114,29 @@ internal static class OpenRouterDecisionReading
 
         return question.Kind switch
         {
-            MailFathom.AI.Decisions.DecisionQuestionKind.YesNo => ReadYesNo(question, answer),
-            MailFathom.AI.Decisions.DecisionQuestionKind.Choice => ReadChoice(question, answer),
+            Decisions.DecisionQuestionKind.YesNo => ReadYesNo(question, answer),
+            Decisions.DecisionQuestionKind.Choice => ReadChoice(question, answer),
             _ => ReadScale(question, answer),
         };
     }
 
-    private static MailFathom.AI.Decisions.DecisionAnswer ReadYesNo(MailFathom.AI.Decisions.DecisionQuestion question, JsonElement answer)
+    private static Decisions.DecisionAnswer ReadYesNo(Decisions.DecisionQuestion question, JsonElement answer)
     {
         var yes = Probability(answer.GetProperty(YesNoType));
 
         // The contract states the probability of yes alone, so the chosen value is the more probable of the two and an
         // exact half reads as yes, which is the only side that was stated.
-        return new MailFathom.AI.Decisions.DecisionAnswer(
+        return new Decisions.DecisionAnswer(
             question.Id,
-            yes >= 0.5 ? MailFathom.AI.Decisions.DecisionQuestion.Yes : MailFathom.AI.Decisions.DecisionQuestion.No,
+            yes >= 0.5 ? Decisions.DecisionQuestion.Yes : Decisions.DecisionQuestion.No,
             new Dictionary<string, double>
             {
-                [MailFathom.AI.Decisions.DecisionQuestion.Yes] = yes,
-                [MailFathom.AI.Decisions.DecisionQuestion.No] = 1 - yes,
+                [Decisions.DecisionQuestion.Yes] = yes,
+                [Decisions.DecisionQuestion.No] = 1 - yes,
             });
     }
 
-    private static MailFathom.AI.Decisions.DecisionAnswer ReadChoice(MailFathom.AI.Decisions.DecisionQuestion question, JsonElement answer)
+    private static Decisions.DecisionAnswer ReadChoice(Decisions.DecisionQuestion question, JsonElement answer)
     {
         var probabilities = Distribution(answer, [.. question.Options.Select(option => option.Value)]);
         var chosen = answer.GetProperty(ChoiceType).GetString();
@@ -146,7 +146,7 @@ internal static class OpenRouterDecisionReading
             throw NotTheContract();
         }
 
-        return new MailFathom.AI.Decisions.DecisionAnswer(question.Id, chosen, probabilities);
+        return new Decisions.DecisionAnswer(question.Id, chosen, probabilities);
     }
 
     /// <summary>Reads a scale answer, whose distribution the contract keys by each level's position.</summary>
@@ -154,7 +154,7 @@ internal static class OpenRouterDecisionReading
     /// The chosen value is the most probable level, the first of several that tie. The contract's own <c>score</c> is an
     /// expected position rather than a level, so it is not what an answer names.
     /// </remarks>
-    private static MailFathom.AI.Decisions.DecisionAnswer ReadScale(MailFathom.AI.Decisions.DecisionQuestion question, JsonElement answer)
+    private static Decisions.DecisionAnswer ReadScale(Decisions.DecisionQuestion question, JsonElement answer)
     {
         var positions = Enumerable.Range(0, question.Options.Count)
             .Select(position => position.ToString(CultureInfo.InvariantCulture))
@@ -166,7 +166,7 @@ internal static class OpenRouterDecisionReading
             .ToDictionary(StringComparer.Ordinal);
         var chosen = question.Options.MaxBy(option => probabilities[option.Value])!.Value;
 
-        return new MailFathom.AI.Decisions.DecisionAnswer(question.Id, chosen, probabilities);
+        return new Decisions.DecisionAnswer(question.Id, chosen, probabilities);
     }
 
     /// <summary>Reads a distribution that must name exactly the given keys, each a probability.</summary>

@@ -30,9 +30,9 @@ public sealed class TelemetrySurfaceContractTests
 
     private static readonly Microsoft.Extensions.AI.ChatMessage[] Input = [new(Microsoft.Extensions.AI.ChatRole.User, TelemetryRedactionContract.MailDerivedSentinel)];
 
-    private static readonly MailFathom.AI.Decisions.DecisionQuestion[] Questions =
+    private static readonly AI.Decisions.DecisionQuestion[] Questions =
     [
-        MailFathom.AI.Decisions.DecisionQuestion.Choice(
+        AI.Decisions.DecisionQuestion.Choice(
             "kind",
             TelemetryRedactionContract.MailDerivedSentinel,
             [new(TelemetryRedactionContract.MailDerivedSentinel, TelemetryRedactionContract.MailDerivedSentinel), new("ordinary", string.Empty)]),
@@ -136,7 +136,7 @@ public sealed class TelemetrySurfaceContractTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => DecideAsync(published, stalling, caller.Token));
     }
 
-    private static async Task DecideAsync(PublishedDecisionTelemetry published, MailFathom.AI.Decisions.IDecisionClient inner, CancellationToken cancellationToken)
+    private static async Task DecideAsync(PublishedDecisionTelemetry published, AI.Decisions.IDecisionClient inner, CancellationToken cancellationToken)
     {
         using var client = new ObservedDecisionClient(inner, published.Telemetry, Plan, new FakeTimeProvider());
 

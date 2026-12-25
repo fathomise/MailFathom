@@ -24,7 +24,7 @@ public sealed class ObservedDecisionClientTests
 
     private static readonly Microsoft.Extensions.AI.ChatMessage[] Input = [new(Microsoft.Extensions.AI.ChatRole.User, Evidence)];
 
-    private static readonly MailFathom.AI.Decisions.DecisionQuestion[] Questions = [MailFathom.AI.Decisions.DecisionQuestion.YesNo("spam", Instruction)];
+    private static readonly AI.Decisions.DecisionQuestion[] Questions = [AI.Decisions.DecisionQuestion.YesNo("spam", Instruction)];
 
     private static readonly DecisionModelPlan Plan = new("decider", Address: null, "vendor/decider-2026-10-01", TimeSpan.FromSeconds(30), 32_000);
 
@@ -160,7 +160,7 @@ public sealed class ObservedDecisionClientTests
             .Select(value => Convert.ToString(value, CultureInfo.InvariantCulture))
             .ToArray();
         Assert.NotEmpty(values);
-        Assert.DoesNotContain(values, value => value is Evidence or Instruction or MailFathom.AI.Decisions.DecisionQuestion.Yes);
+        Assert.DoesNotContain(values, value => value is Evidence or Instruction or AI.Decisions.DecisionQuestion.Yes);
     }
 
 }
