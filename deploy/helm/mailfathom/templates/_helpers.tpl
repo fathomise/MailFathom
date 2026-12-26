@@ -639,7 +639,7 @@ app.kubernetes.io/part-of: mailfathom
 {{- end -}}
 
 {{/*
-The backplane image, pinned by digest because Valkey publishes its release tags beside moving `9`, `9.1`, and `latest`
+The backplane image, pinned by digest because Valkey publishes its release tags beside moving `9`, `9.2`, and `latest`
 ones: a digest reference carries no tag at all, which is what makes it the whole of the pin rather than a hint beside
 one.
 */}}

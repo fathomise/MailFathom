@@ -340,7 +340,7 @@ jobs:
           trap 'docker rm --force mailfathom-smoke > /dev/null 2>&1 || true' EXIT
 
           for _ in $(seq 1 30); do
-            if docker logs mailfathom-smoke 2>&1 | grep -qF "$expected_startup_line"; then
+            if grep -qF "$expected_startup_line" < <(docker logs mailfathom-smoke 2>&1); then
               startup_line_found=1
               break
             fi

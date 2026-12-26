@@ -56,8 +56,8 @@ gh api "repos/${repository}/pulls/${pull_request_number}" --jq '.body // ""' > "
 while IFS= read -r issue_number; do
   [[ -n "$issue_number" ]] || continue
 
-  if gh api "repos/${repository}/issues/${issue_number}" --jq '.labels[].name' \
-       | grep -qxF "$security_label"; then
+  if grep -qxF "$security_label" \
+       < <(gh api "repos/${repository}/issues/${issue_number}" --jq '.labels[].name'); then
     printf '%s\n' "$security_label"
     break
   fi

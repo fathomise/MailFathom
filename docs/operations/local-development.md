@@ -1648,7 +1648,7 @@ smtp4dev was evaluated first and rejected. It advertises no SASL mechanism at al
 
 ### The personal-data analyzer
 
-The `presidio-analyzer` resource is `ghcr.io/data-privacy-stack/presidio-analyzer:2.2.364`, the same pin all three
+The `presidio-analyzer` resource is `ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366`, the same pin all three
 deployment shapes carry, and its health check polls the analyzer's own `/health`. Healthy rather than running matters more
 here than for the mail server: the container loads a spaCy language model before it serves anything, so a suite that waited
 only for the container would ask an analyzer that is not ready and read the refusal as an analyzer that recognises nothing.
@@ -1663,7 +1663,7 @@ Neither reaches a developer's ordinary orchestration, which starts no analyzer a
 
 ### The object-storage endpoint
 
-The `object-storage` resource is `docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z`. Silo is a maintained fork of the
+The `object-storage` resource is `docker.io/pgsty/silo:RELEASE.2026-12-16T00-00-00Z`. Silo is a maintained fork of the
 open-source MinIO server, keeping one release line alive after upstream ended community distribution, and it is here for
 the reason the mail server and the analyzer are: what a substituted S3 client proves is that MailFathom composed the
 request it meant to, and what a real server proves is that the request is one an S3 implementation accepts. A request a

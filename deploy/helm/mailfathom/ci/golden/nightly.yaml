@@ -130,7 +130,7 @@ metadata:
     helm.sh/chart: mailfathom-0.0.0
     app.kubernetes.io/name: mailfathom-presidio
     app.kubernetes.io/instance: mailfathom
-    app.kubernetes.io/version: "2.2.364"
+    app.kubernetes.io/version: "2.2.366"
     app.kubernetes.io/component: personal-data-analyzer
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: mailfathom
@@ -203,7 +203,7 @@ metadata:
     helm.sh/chart: mailfathom-0.0.0
     app.kubernetes.io/name: mailfathom-presidio
     app.kubernetes.io/instance: mailfathom
-    app.kubernetes.io/version: "2.2.364"
+    app.kubernetes.io/version: "2.2.366"
     app.kubernetes.io/component: personal-data-analyzer
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: mailfathom
@@ -226,7 +226,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: presidio-analyzer
-          image: "ghcr.io/data-privacy-stack/presidio-analyzer:2.2.364"
+          image: "ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366"
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

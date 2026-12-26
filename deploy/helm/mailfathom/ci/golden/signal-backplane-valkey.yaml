@@ -180,7 +180,7 @@ metadata:
     helm.sh/chart: mailfathom-0.0.0
     app.kubernetes.io/name: mailfathom-valkey
     app.kubernetes.io/instance: mailfathom
-    app.kubernetes.io/version: "418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9df"
+    app.kubernetes.io/version: "4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28"
     app.kubernetes.io/component: signal-backplane
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: mailfathom
@@ -205,7 +205,7 @@ metadata:
     helm.sh/chart: mailfathom-0.0.0
     app.kubernetes.io/name: mailfathom-valkey
     app.kubernetes.io/instance: mailfathom
-    app.kubernetes.io/version: "418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9df"
+    app.kubernetes.io/version: "4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28"
     app.kubernetes.io/component: signal-backplane
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: mailfathom
@@ -519,7 +519,7 @@ metadata:
     helm.sh/chart: mailfathom-0.0.0
     app.kubernetes.io/name: mailfathom-valkey
     app.kubernetes.io/instance: mailfathom
-    app.kubernetes.io/version: "418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9df"
+    app.kubernetes.io/version: "4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28"
     app.kubernetes.io/component: signal-backplane
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: mailfathom
@@ -545,7 +545,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: valkey
-          image: "docker.io/valkey/valkey@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd"
+          image: "docker.io/valkey/valkey@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d"
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

@@ -273,14 +273,15 @@ services:
     # both are recorded in THIRD_PARTY_LICENSES.md. It is built for English alone, and a model is installed while the
     # image is built rather than while it starts, so an override here is how a deployment runs the analyzer in another
     # language — docs/operations/personal-data-analyzer-languages.md states what that takes.
-    image: ${MAILFATHOM_PRESIDIO_IMAGE:-ghcr.io/data-privacy-stack/presidio-analyzer:2.2.364}
+    image: ${MAILFATHOM_PRESIDIO_IMAGE:-ghcr.io/data-privacy-stack/presidio-analyzer:2.2.366}
     restart: unless-stopped
     healthcheck:
       # The analyzer's own route, and the reason the service has a check at all: the container loads a language model
       # before it serves anything, so a merely running analyzer answers nothing. Nothing in this file waits on the check
       # — see the comment on MailFathom's missing `depends_on` below — so what it buys is an operator reading `docker
-      # compose ps` and seeing why the stack is not up yet.
-      test: ["CMD-SHELL", "curl --fail --silent --output /dev/null http://localhost:3000/health"]
+      # compose ps` and seeing why the stack is not up yet. Asked in Python because the image carries no HTTP client of
+      # its own; `urlopen` raises on a refusal and on an error status alike, and either ends the check as a failure.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3000/health', timeout=4)"]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -323,7 +324,7 @@ services:
     # open-source MinIO server, keeping one release line alive after upstream ended community distribution. It is
     # AGPL-3.0-or-later: this file names an image your host pulls from PGSTY's own registry and carries no part of it,
     # which is the reading THIRD_PARTY_LICENSES.md records.
-    image: ${MAILFATHOM_SILO_IMAGE:-docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z}
+    image: ${MAILFATHOM_SILO_IMAGE:-docker.io/pgsty/silo:RELEASE.2026-12-16T00-00-00Z}
     restart: unless-stopped
     # The server's own start command, which every MinIO-derived image takes as arguments rather than as configuration;
     # the image's entrypoint puts the executable in front of them. One directory, because a single-node single-drive
@@ -422,14 +423,14 @@ services:
     # chart does, and so that a deployment which expects to move to the chart can provision it before it needs one.
     profiles:
       - signal-backplane
-    # A digest rather than a tag, and the same digest the Helm chart renders — Valkey 9.1.2 — so the server this starts
-    # is the server the other deployment shape starts. Valkey publishes its release tags beside moving `9`, `9.1`, and
+    # A digest rather than a tag, and the same digest the Helm chart renders — Valkey 9.2.2 — so the server this starts
+    # is the server the other deployment shape starts. Valkey publishes its release tags beside moving `9`, `9.2`, and
     # `latest` ones, so a digest is the only reference that names one artifact. Valkey is a BSD-3-Clause RESP server
     # maintained under the Linux Foundation; THIRD_PARTY_LICENSES.md records the reading, including the base image it is
     # built on. Any RESP endpoint answers the same protocol — Redis, Garnet, Valkey, or a managed equivalent — which is
     # what makes pointing the setting above at one you already operate the other supported shape, and what makes this
     # server the default rather than a requirement.
-    image: ${MAILFATHOM_VALKEY_IMAGE:-docker.io/valkey/valkey@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd}
+    image: ${MAILFATHOM_VALKEY_IMAGE:-docker.io/valkey/valkey@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d}
     restart: unless-stopped
     # **The account is stated here because the image states none.** Its entrypoint takes a root branch when nothing
     # else has chosen an account: it chowns the working directory and then re-execs itself as `valkey`. Both halves

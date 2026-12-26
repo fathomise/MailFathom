@@ -26,14 +26,14 @@ Wants=network-online.target
 After=network-online.target
 
 [Container]
-# A digest rather than a tag, and the same pin the Compose deployment and the Helm chart carry — Valkey 9.1.2 — so the
+# A digest rather than a tag, and the same pin the Compose deployment and the Helm chart carry — Valkey 9.2.2 — so the
 # server this starts is the server the other two shapes start. Valkey publishes its release tags beside moving `9`,
-# `9.1`, and `latest` ones, so a digest is the only reference that names one artifact. Valkey is a BSD-3-Clause RESP
+# `9.2`, and `latest` ones, so a digest is the only reference that names one artifact. Valkey is a BSD-3-Clause RESP
 # server maintained under the Linux Foundation; THIRD_PARTY_LICENSES.md records the reading, including the base image it
 # is built on. Any RESP endpoint answers the same protocol — Redis, Garnet, Valkey, or a managed equivalent — which is
 # what makes pointing mailfathom.container at one you already operate the other supported shape, and then no unit is
 # installed here at all.
-Image=docker.io/valkey/valkey@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
+Image=docker.io/valkey/valkey@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d
 ContainerName=mailfathom-valkey
 
 # Only the internal network, and no PublishPort= at all. What crosses this server is which mailbox changed and for whom,

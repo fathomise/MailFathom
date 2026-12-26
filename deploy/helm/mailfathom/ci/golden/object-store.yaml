@@ -171,7 +171,7 @@ metadata:
     helm.sh/chart: mailfathom-0.0.0
     app.kubernetes.io/name: mailfathom-silo
     app.kubernetes.io/instance: mailfathom
-    app.kubernetes.io/version: "RELEASE.2026-09-16T00-00-00Z"
+    app.kubernetes.io/version: "RELEASE.2026-12-16T00-00-00Z"
     app.kubernetes.io/component: object-store
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: mailfathom
@@ -498,7 +498,7 @@ metadata:
     helm.sh/chart: mailfathom-0.0.0
     app.kubernetes.io/name: mailfathom-silo
     app.kubernetes.io/instance: mailfathom
-    app.kubernetes.io/version: "RELEASE.2026-09-16T00-00-00Z"
+    app.kubernetes.io/version: "RELEASE.2026-12-16T00-00-00Z"
     app.kubernetes.io/component: object-store
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/part-of: mailfathom
@@ -519,7 +519,7 @@ spec:
           helm.sh/chart: mailfathom-0.0.0
           app.kubernetes.io/name: mailfathom-silo
           app.kubernetes.io/instance: mailfathom
-          app.kubernetes.io/version: "RELEASE.2026-09-16T00-00-00Z"
+          app.kubernetes.io/version: "RELEASE.2026-12-16T00-00-00Z"
           app.kubernetes.io/component: object-store
           app.kubernetes.io/managed-by: Helm
           app.kubernetes.io/part-of: mailfathom
@@ -546,7 +546,7 @@ spec:
       terminationGracePeriodSeconds: 60
       containers:
         - name: silo
-          image: "docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z"
+          image: "docker.io/pgsty/silo:RELEASE.2026-12-16T00-00-00Z"
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

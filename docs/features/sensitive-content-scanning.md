@@ -822,7 +822,7 @@ would make the category unusable rather than protective. Company and vehicle reg
 one names a legal entity rather than a person, and the other matches ordinary prose often enough to empty a chunk store
 on its own.
 
-**A category is only as good as the analyzer behind it.** The shipped image registers nineteen entities for English, so
+**A category is only as good as the analyzer behind it.** The shipped image registers twenty entities for English, so
 most of the entries in each category above — the national identifiers of two dozen countries, the passport formats of
 several — are recognised only by an analyzer configured with the recognizers for them. The readiness probe checks that
 every switched-on category has **at least one** entity the analyzer knows in at least one configured language, which is
