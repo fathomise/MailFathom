@@ -890,7 +890,7 @@ states the order that takes.
 
 **Nothing of Valkey is in MailFathom's image or in this repository.** `compose.yaml` names an image your host pulls from
 Docker Hub, pinned by the same digest the chart renders — Valkey publishes its release tags beside moving
-`9`, `9.1`, and `latest` ones, so a digest is the only reference that names one artifact. Valkey is BSD-3-Clause, which
+`9`, `9.2`, and `latest` ones, so a digest is the only reference that names one artifact. Valkey is BSD-3-Clause, which
 [`THIRD_PARTY_LICENSES.md`](https://github.com/fathomise/MailFathom/blob/main/THIRD_PARTY_LICENSES.md) records
 together with the base image it is built on.
 

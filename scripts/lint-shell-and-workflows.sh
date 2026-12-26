@@ -30,12 +30,12 @@ set -euo pipefail
 # Release binaries exist for every platform this repository is developed on, but only Linux x86_64 is pinned, because
 # that is what the runner and the development container are. Another platform is refused by name.
 
-readonly shellcheck_version='0.11.0'
-readonly shellcheck_sha256='b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6'
+readonly shellcheck_version='0.12.0'
+readonly shellcheck_sha256='11b3672390576d2dc9d7172d52d51a90f917100b07e0f840a1a96bcc6bc9294e'
 readonly actionlint_version='1.7.12'
 readonly actionlint_sha256='8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8'
-readonly zizmor_version='1.32.0'
-readonly zizmor_sha256='bb110cc765eca9cd7efb2e284a956be5974c60027b0970f16397d86208a9957b'
+readonly zizmor_version='1.33.1'
+readonly zizmor_sha256='3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43'
 
 if [[ $# -gt 0 ]]; then
   printf 'Usage: scripts/lint-shell-and-workflows.sh\n' >&2

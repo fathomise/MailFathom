@@ -315,7 +315,7 @@ if (runsIntegrationTests)
         .AddContainer(
             OrchestrationContract.PersonalDataAnalyzerResourceName,
             "ghcr.io/data-privacy-stack/presidio-analyzer",
-            "2.2.364")
+            "2.2.366")
         .WithContainerName($"{ephemeralResourceNamePrefix}-presidio-analyzer")
         .WithHttpEndpoint(
             targetPort: OrchestrationContract.PersonalDataAnalyzerContainerPort,
@@ -350,7 +350,7 @@ if (runsIntegrationTests)
         .AddContainer(
             OrchestrationContract.ObjectStorageResourceName,
             "docker.io/pgsty/silo",
-            "RELEASE.2026-09-16T00-00-00Z")
+            "RELEASE.2026-12-16T00-00-00Z")
         .WithContainerName($"{ephemeralResourceNamePrefix}-object-storage")
         .WithEnvironment("MINIO_ROOT_USER", OrchestrationContract.ObjectStorageAccessKey)
         .WithEnvironment("MINIO_ROOT_PASSWORD", OrchestrationContract.ObjectStorageSecretKey)
@@ -386,7 +386,7 @@ if (runsIntegrationTests)
     builder
         .AddValkey(OrchestrationContract.SignalBackplaneResourceName)
         .WithImage("valkey/valkey")
-        .WithImageTag("9.1.2")
+        .WithImageTag("9.2.2")
         .WithContainerName($"{ephemeralResourceNamePrefix}-signal-backplane");
 }
 
@@ -753,7 +753,7 @@ else
         // is lost by starting a fresh one and an empty server is ready in under a second.
         var signalBackplane = builder.AddValkey(OrchestrationContract.SignalBackplaneResourceName)
             .WithImage("valkey/valkey")
-            .WithImageTag("9.1.2");
+            .WithImageTag("9.2.2");
 
         // A second host resource rather than a second replica of the first, for the reason
         // OrchestrationContract.HostReplicaResourceName gives: every socket here is stated and unproxied, so two

@@ -2377,7 +2377,7 @@ protected_paths_lets_a_maintainer_past_the_reportable_limit() {
 protected_paths_never_cancels_its_own_runs() {
   local workflow="$source_repository_root/.github/workflows/protected-paths.yml"
 
-  if grep -v '^[[:space:]]*#' "$workflow" | grep -qE '^[[:space:]]*concurrency:'; then
+  if grep -qE '^[[:space:]]*concurrency:' < <(grep -v '^[[:space:]]*#' "$workflow"); then
     printf 'protected-paths.yml declares a concurrency group, so a burst of review events cancels its own runs\n' >&2
     return 1
   fi
@@ -3637,7 +3637,7 @@ protected_paths_select_only_what_a_maintainer_must_change() {
 
   [[ "$selected" == $'.github/workflows/ci.yml\nCHANGELOG.md\nbackend/AGENTS.md\ndocs/.editorconfig\ndocs/decisions/0001.md' ]]
   [[ -z "$(printf 'backend/src/Sample.cs\n' | bash "$select_script")" ]]
-  bash "$select_script" --describe | grep -qF 'docs/decisions/'
+  grep -qF 'docs/decisions/' < <(bash "$select_script" --describe)
 }
 
 # The contract the security pass rests on. Without the labels beside the body, the one thing that
@@ -10582,8 +10582,8 @@ a_paid_provider_run_is_never_the_default() {
 
   if [[ "$dispatch_inputs" != *'run_ai_provider_contract_tests:'* ]]; then
     failures+='workflow_dispatch declares no run_ai_provider_contract_tests input. '
-  elif ! printf '%s' "$dispatch_inputs" |
-    sed -n '/run_ai_provider_contract_tests:/,/type:/p' | grep -qE '^[[:space:]]*default:[[:space:]]*false[[:space:]]*$'; then
+  elif ! grep -qE '^[[:space:]]*default:[[:space:]]*false[[:space:]]*$' \
+    < <(sed -n '/run_ai_provider_contract_tests:/,/type:/p' <<< "$dispatch_inputs"); then
     failures+='run_ai_provider_contract_tests does not default to false, so a dispatch spends provider credit unless the operator turns it off. '
   fi
 
@@ -10701,8 +10701,8 @@ every_required_check_reports_on_a_merge_group() {
 
   for workflow in ci.yml coherence.yml contributor-licence-merge-group.yml duplicate-definitions.yml protected-paths.yml \
     typo-check.yml; do
-    if ! grep -A2 -E '^  merge_group:' "$source_repository_root/.github/workflows/$workflow" |
-      grep -qF 'checks_requested'; then
+    if ! grep -qF 'checks_requested' \
+      < <(grep -A2 -E '^  merge_group:' "$source_repository_root/.github/workflows/$workflow"); then
       failures+="$workflow publishes a required check and does not run on merge_group's checks_requested. "
     fi
   done
@@ -11307,8 +11307,8 @@ the_runtime_image_carries_the_client_bundle_and_no_node() {
 
   # Anything the client stage installed rather than produced. Comment lines are dropped first, because this section
   # explains in prose what it refuses to carry.
-  if grep -vE '^[[:space:]]*#' <<< "$runtime_stage" |
-    grep -qE 'node_modules|(^|[^[:alnum:]_-])(npm|pnpm|node)([^[:alnum:]_.-]|$)'; then
+  if grep -qE 'node_modules|(^|[^[:alnum:]_-])(npm|pnpm|node)([^[:alnum:]_.-]|$)' \
+    < <(grep -vE '^[[:space:]]*#' <<< "$runtime_stage"); then
     failures+='the runtime stage names a Node runtime, a package manager, or a module directory. '
   fi
 

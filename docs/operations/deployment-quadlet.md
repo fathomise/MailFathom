@@ -429,7 +429,7 @@ podman run --rm --interactive \
   --network mailfathom-backend \
   --volume "$PWD/mailfathom-content-backup:/backup:Z" \
   --entrypoint sh \
-  docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z -s "$access_key_id" "$secret_access_key" <<'BACKUP'
+  docker.io/pgsty/silo:RELEASE.2026-12-16T00-00-00Z -s "$access_key_id" "$secret_access_key" <<'BACKUP'
 set -eu
 mcli --insecure alias set store https://mailfathom-silo:9000 "$1" "$2"
 mcli --insecure mirror --remove store/mailfathom-content /backup
@@ -820,7 +820,7 @@ states the order that takes.
 
 **Nothing of Valkey is in MailFathom's image or in this repository.** The unit names an image your host pulls from
 Docker Hub, pinned by the same digest the Compose deployment and the chart carry — Valkey publishes its
-release tags beside moving `9`, `9.1`, and `latest` ones, so a digest is the only reference that names one artifact.
+release tags beside moving `9`, `9.2`, and `latest` ones, so a digest is the only reference that names one artifact.
 Valkey is BSD-3-Clause, which
 [`THIRD_PARTY_LICENSES.md`](https://github.com/fathomise/MailFathom/blob/main/THIRD_PARTY_LICENSES.md) records
 together with the base image it is built on.

@@ -21,9 +21,9 @@ than anything in here. [Applying the database schema](database-schema.md) docume
 
 ## What is inside, and what is not
 
-The runtime image is built on `mcr.microsoft.com/dotnet/aspnet:10.0.13-noble-chiseled-extra` and is about 88 MB
-uncompressed, of which the client bundle described below is about 230 kB — a quarter of one percent, measured with
-`docker image inspect` and `docker history` on a local build of this Dockerfile.
+The runtime image is built on `mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled-extra` and is about 246 MB
+uncompressed, of which the client bundle described below is about 2.6 MB — one percent, measured on a local build of
+this Dockerfile.
 Chiseled means there is no shell, no package manager, and no HTTP client: a process that reaches the container finds
 almost nothing to use. `-extra` carries ICU and tzdata, which the plain chiseled image does not — MailFathom decodes
 internationalized headers, folds case for search, and formats instants for several time zones, and the invariant
@@ -55,8 +55,8 @@ the directory of static files copied into the runtime image's web root. Nothing 
 Node process and no `node_modules`**, which is the condition the web head was adopted under: serving the client adds a
 static-file middleware to one process and changes no deployment shape.
 
-What it costs an operator who does not want it is **about 230 kB**, unconditionally, because the bundle is copied into
-every image whether or not a deployment serves it. That is a quarter of a percent of the 88 MB the image measures, and
+What it costs an operator who does not want it is **about 2.6 MB**, unconditionally, because the bundle is copied into
+every image whether or not a deployment serves it. That is one percent of the 246 MB the image measures, and
 it buys the property that turning the client on is a setting rather than a different artifact to pull.
 
 Nothing about the *service* changes with it. `Host` still puts a static-file middleware in front of the client

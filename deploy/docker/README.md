@@ -98,7 +98,7 @@ docker compose up -d
 
 | Property | Value |
 | --- | --- |
-| Base | `mcr.microsoft.com/dotnet/aspnet:10.0.13-noble-chiseled-extra`, pinned to an exact patch version |
+| Base | `mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled-extra`, pinned to an exact patch version |
 | Platforms | `linux/amd64` and `linux/arm64` |
 | User | `1654`, the unprivileged `app` account — never root |
 | Ports | `8080` for `/mcp`, which `McpEndpoint:Port` moves; `8081` for the probes, on a listener of its own, which `HealthEndpoints:Port` moves |
@@ -110,7 +110,7 @@ docker compose up -d
 
 **The container speaks plain HTTP and terminates no TLS.** A certificate belongs to the reverse proxy or the ingress in front of it. An MCP endpoint reached over plain HTTP hands its API key and every message it serves to anything on the network path — and the public scheme and host are read from any peer until you name your proxy in `ReverseProxy:TrustedProxies`. [Behind a TLS-terminating reverse proxy](https://fathomise.github.io/MailFathom/docs/operations/mcp-endpoint.html#behind-a-tls-terminating-reverse-proxy) states what that costs and how to close it.
 
-**MailFathom's own client is inside the image and is not served.** It is an alpha: incomplete, and changing from one release to the next. The bundle under `/app/wwwroot` is about 230 kB of the image's size and answers nothing until a deployment writes `ClientEndpoint__Application__Enabled=true`, which needs `ClientEndpoint__Enabled` beside it and serves the page from that surface's own listeners. Serving it changes no authorization — a browser is an untrusted client wherever it was served from, and whatever `ClientEndpoint:Authentication` requires is still required of it — and it is refused over a clear-text socket unless `ClientEndpoint__Application__AllowClearText=true` states that the proxy in front of this container terminates TLS. [Serving the client from the deployment](https://fathomise.github.io/MailFathom/docs/operations/client-endpoint.html#serving-the-client-from-the-deployment) is the page.
+**MailFathom's own client is inside the image and is not served.** It is an alpha: incomplete, and changing from one release to the next. The bundle under `/app/wwwroot` is about 2.6 MB of the image's size and answers nothing until a deployment writes `ClientEndpoint__Application__Enabled=true`, which needs `ClientEndpoint__Enabled` beside it and serves the page from that surface's own listeners. Serving it changes no authorization — a browser is an untrusted client wherever it was served from, and whatever `ClientEndpoint:Authentication` requires is still required of it — and it is refused over a clear-text socket unless `ClientEndpoint__Application__AllowClearText=true` states that the proxy in front of this container terminates TLS. [Serving the client from the deployment](https://fathomise.github.io/MailFathom/docs/operations/client-endpoint.html#serving-the-client-from-the-deployment) is the page.
 
 ## Verification
 

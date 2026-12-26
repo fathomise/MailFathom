@@ -26,7 +26,7 @@ variable of its own and each baked into the image at build time:
 | `ANALYZER_CONF_FILE` | `presidio_analyzer/conf/default_analyzer.yaml` | Which languages the engine answers for at all |
 
 As shipped, all three say English and only English: the NLP configuration loads one spaCy model, and both the registry
-and the engine declare `supported_languages: [en]`. Nineteen entities are reachable that way, which is what a deployment
+and the engine declare `supported_languages: [en]`. Twenty entities are reachable that way, which is what a deployment
 that never touches this page is scanning with.
 
 **A model is installed while the image is built, not while it starts.** The image's build step reads the NLP

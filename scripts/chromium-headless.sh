@@ -40,7 +40,7 @@ is_snap_wrapper() {
     [[ "$resolved" == /snap/* ]] && return 0
   fi
 
-  head -c 256 "$1" 2>/dev/null | grep -q snap-confine
+  grep -q snap-confine < <(head -c 256 "$1" 2>/dev/null)
 }
 
 chrome="$(find_chrome)"

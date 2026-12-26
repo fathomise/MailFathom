@@ -6137,7 +6137,7 @@ upgrades, and MailFathom answers HTTP/1.1 on the hop it was always answering.
 
 **Every published image carries the page**, built into it from the client workspace under `frontend/` and copied
 beneath the image's web root. Serving it pulls nothing, starts no second process, and costs an image that never serves
-it about 230 kB.
+it about 2.6 MB.
 
 **Serving the bundle is half of what an operator does, and provisioning a credential is the other half.** The page
 opens on its sign-in screen, presents what a person gives it to [the exchange](#the-session-token-routes), and reads
